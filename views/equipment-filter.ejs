@@ -1,0 +1,117 @@
+<div class="filter-section">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-6">
+            <label for="name-filter" class="form-label">Tìm theo tên trang bị</label>
+            <input type="text" id="name-filter" class="form-control" placeholder="Nhập tên trang bị...">
+        </div>
+        <div class="col-md-3">
+            <label for="attr-filter" class="form-label">Thuộc tính</label>
+            <select id="attr-filter" class="form-select">
+                <option value="all" selected>Tất cả</option>
+                <option value="Fire">Fire</option>
+                <option value="Water">Water</option>
+                <option value="Wind">Wind</option>
+                <option value="Thunder">Thunder</option>
+                <option value="Light">Light</option>
+                <option value="Dark">Dark</option>
+            </select>
+        </div>
+    </div>
+
+    <hr>
+
+    <div class="accordion" id="advancedFilterAccordion">
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed advanced-filter-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#collapseAdvanced" aria-expanded="false" aria-controls="collapseAdvanced">
+                    Bộ lọc nâng cao theo hiệu ứng
+                </button>
+            </h2>
+            <div id="collapseAdvanced" class="accordion-collapse collapse" data-bs-parent="#advancedFilterAccordion">
+                <div class="accordion-body">
+                    <div class="row">
+                        <div class="col-md-4 filter-group">
+                            <h6 class="filter-subtitle">Tăng Chỉ Số</h6>
+                            <div class="form-check">
+                                <input class="form-check-input adv-filter-cb" type="checkbox" value="" id="filter-atk-up" data-keyword="Attack power,ATK">
+                                <label class="form-check-label" for="filter-atk-up"> Tăng Sức Tấn Công</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input adv-filter-cb" type="checkbox" value="" id="filter-def-up" data-keyword="Defense power">
+                                <label class="form-check-label" for="filter-def-up"> Tăng Sức Phòng Thủ</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input adv-filter-cb" type="checkbox" value="" id="filter-hp-up" data-keyword="Max HP">
+                                <label class="form-check-label" for="filter-hp-up"> Tăng Máu Tối Đa</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input adv-filter-cb" type="checkbox" value="" id="filter-skill-up" data-keyword="Skill power">
+                                <label class="form-check-label" for="filter-skill-up"> Tăng Sát Thương Kỹ Năng</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input adv-filter-cb" type="checkbox" value="" id="filter-crit-up" data-keyword="Critical rate">
+                                <label class="form-check-label" for="filter-crit-up"> Tăng Tỷ Lệ Chí Mạng</label>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4 filter-group">
+                            <h6 class="filter-subtitle">Hiệu Ứng Đặc Biệt</h6>
+                            <div class="form-check">
+                                <input class="form-check-input adv-filter-cb" type="checkbox" value="" id="filter-recovery" data-keyword="automatic recovery,HP recovery">
+                                <label class="form-check-label" for="filter-recovery"> Hồi Phục</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input adv-filter-cb" type="checkbox" value="" id="filter-gauge" data-keyword="skill gauge increase">
+                                <label class="form-check-label" for="filter-gauge"> Tăng Thanh Kỹ Năng</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input adv-filter-cb" type="checkbox" value="" id="filter-dmg-cut" data-keyword="damage taken cut">
+                                <label class="form-check-label" for="filter-dmg-cut"> Giảm Sát Thương Nhận Vào</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input adv-filter-cb" type="checkbox" value="" id="filter-debuff" data-keyword="paralysis,poison,seal,erosion,confusion">
+                                <label class="form-check-label" for="filter-debuff"> Gây Hiệu Ứng Bất Lợi</label>
+                            </div>
+                             <div class="form-check">
+                                <input class="form-check-input adv-filter-cb" type="checkbox" value="" id="filter-resist" data-keyword="ailment resistance">
+                                <label class="form-check-label" for="filter-resist"> Kháng Hiệu Ứng</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input adv-filter-cb" type="checkbox" value="" id="filter-evade" data-keyword="evasion,avoid">
+                                <label class="form-check-label" for="filter-evade"> Né Tránh</label>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4 filter-group">
+                            <h6 class="filter-subtitle">Cơ Chế Tấn Công</h6>
+                            <div class="form-check">
+                                <input class="form-check-input adv-filter-cb" type="checkbox" value="" id="filter-follow-up" data-keyword="follow-up attack">
+                                <label class="form-check-label" for="filter-follow-up"> Đòn Đánh Theo Sau</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row g-3 align-items-center mt-3">
+        <div class="col-auto">
+            <label class="form-label">Sắp xếp theo:</label>
+        </div>
+        <div class="col-auto">
+            <div class="btn-group" role="group">
+                <button type="button" class="btn btn-outline-primary sort-btn" data-sort="hp"> HP</button>
+                <button type="button" class="btn btn-outline-primary sort-btn" data-sort="atk"> ATK</button>
+                <button type="button" class="btn btn-outline-primary sort-btn" data-sort="def"> DEF</button>
+            </div>
+        </div>
+        <div class="col-auto">
+            <button id="toggle-order-btn" class="btn btn-outline-secondary">Thứ tự (Giảm dần)</button>
+        </div>
+        <div class="col-auto ms-auto">
+            <button id="reset-btn" class="btn btn-secondary">Xóa bộ lọc</button>
+        </div>
+    </div>
+</div>
+

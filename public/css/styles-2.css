@@ -1,0 +1,192 @@
+/* --- Cài đặt chung & Nền --- */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f8f9fa; /* Màu nền dự phòng */
+}
+
+.main-container {
+    position: relative; /* Bắt buộc để định vị cho ::before pseudo-element */
+    min-height: 100vh;
+    width: 100%;
+    overflow-x: hidden; /* Ngăn hiệu ứng glow tràn ra gây scroll ngang */
+}
+
+/* Đây là phần bạn cung cấp, được chuyển thành CSS chuẩn */
+.main-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: -1; /* Đặt lớp glow nằm dưới tất cả nội dung */
+
+    background-color: #ffffff;
+    background-image: radial-gradient(
+        circle at top left,
+        rgba(70, 130, 180, 0.4), /* SteelBlue, giảm độ đậm một chút */
+        transparent 65%         /* Tăng phạm vi của màu trong suốt */
+    );
+    filter: blur(100px); /* Tăng độ mờ để mịn hơn */
+    background-repeat: no-repeat;
+}
+
+/* Xóa thẻ div trống nếu bạn muốn, vì ::before đã thay thế nó */
+.glow-background {
+    display: none;
+}
+
+/* --- Tùy chỉnh Tiêu đề và Bộ lọc --- */
+.display-4 {
+    font-weight: 300;
+    color: #2c3e50 !important;
+}
+
+.filter-section {
+    background: rgba(255, 255, 255, 0.7); /* Hiệu ứng kính mờ */
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    padding: 2rem;
+    border-radius: 1rem;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+    margin-bottom: 2rem;
+}
+
+.filter-section .form-label {
+    font-weight: 500;
+}
+
+.sort-btn.active {
+    background-color: #0d6efd;
+    color: white;
+}
+
+
+/* --- Tùy chỉnh Thẻ Trang bị (Equipment Card) --- */
+.equipment-card {
+    border: none;
+    border-radius: 1rem; /* Bo tròn góc nhiều hơn */
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+    background: rgba(255, 255, 255, 0.85); /* Nền trắng hơi mờ */
+    overflow: hidden; /* Đảm bảo nội dung không tràn ra ngoài khi bo tròn */
+}
+
+.equipment-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 10px 25px rgba(70, 130, 180, 0.25);
+}
+
+.equipment-card .card-header {
+    background-color: transparent;
+    border-bottom: 1px solid #eee;
+    padding-top: 1.5rem;
+}
+
+.equipment-img {
+    width: 120px;
+    height: 120px;
+    object-fit: contain;
+    margin: 0 auto;
+    display: block;
+}
+
+.fallback-icon {
+    width: 120px;
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    color: #ccc;
+    background-color: #f0f0f0;
+    border-radius: 50%;
+    margin: 0 auto;
+}
+
+
+.equipment-card .card-title {
+    font-weight: 600;
+    color: #34495e;
+    font-size: 1.25rem;
+}
+
+.equipment-card .card-body {
+    padding: 1rem 1.5rem 1.5rem;
+}
+
+.list-group-item {
+    border: none;
+    background: transparent;
+    padding: 0.5rem 0;
+    font-weight: 500;
+    color: #555;
+}
+
+/* --- Tùy chỉnh phần Ability --- */
+.ability-section {
+    background-color: #f8f9fa;
+    border-radius: 0.5rem;
+    padding: 0.75rem;
+    border: 1px solid #e9ecef;
+}
+
+.ability-title {
+    font-weight: bold;
+    color: #495057;
+    margin-bottom: 0.25rem;
+    font-size: 0.9rem;
+}
+
+.ability-title.ability-same-type {
+    color: #007bff; /* Màu nhấn cho ability cùng hệ */
+}
+
+.ability-content {
+    font-size: 0.9rem;
+    color: #212529;
+    line-height: 1.5;
+}
+
+/* --- Tùy chỉnh màu cho các Badge thuộc tính --- */
+.badge.bg-fire { background-color: #e74c3c !important; }
+.badge.bg-water { background-color: #3498db !important; }
+.badge.bg-wind { background-color: #2ecc71 !important; }
+.badge.bg-thunder { background-color: #f1c40f !important; color: #333 !important; }
+.badge.bg-light { background-color: #f39c12 !important; }
+.badge.bg-dark { background-color: #9b59b6 !important; }
+/* --- Tùy chỉnh Bộ lọc Nâng cao --- */
+.advanced-filter-toggle {
+    background-color: #f8f9fa;
+    font-weight: 500;
+    color: #495057;
+}
+
+.advanced-filter-toggle:not(.collapsed) {
+    background-color: #e9ecef;
+    color: #0d6efd;
+    box-shadow: none;
+}
+
+.advanced-filter-toggle::after {
+     /* Tùy chỉnh icon mũi tên của accordion nếu muốn */
+}
+
+.filter-group {
+    margin-bottom: 1rem;
+}
+
+.filter-subtitle {
+    font-weight: 600;
+    color: #34495e;
+    border-bottom: 1px solid #dee2e6;
+    padding-bottom: 0.5rem;
+    margin-bottom: 0.75rem;
+    margin-top: 0.5rem;
+}
+
+.form-check-label {
+    cursor: pointer;
+    font-size: 0.95rem;
+}

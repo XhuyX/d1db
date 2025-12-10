@@ -1,0 +1,370 @@
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<div class="mb-3">
+    <button class="btn btn-primary" type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse" aria-expanded="false" aria-controls="filterCollapse">
+        <i class="fas fa-filter"></i> Tìm kiếm & Lọc
+    </button>
+</div>
+
+<div class="collapse" id="filterCollapse">
+<form method="get" action="" id="filter-form">
+    <input type="hidden" name="sort" id="sort-input" value="<%= (filterParams && filterParams.sort) ? filterParams.sort : 'name' %>">
+    <input type="hidden" name="order" id="order-input" value="<%= (filterParams && filterParams.order) ? filterParams.order : 'asc' %>">
+    <div id="advanced-tags-container">
+        <% if (filterParams && filterParams.tags && filterParams.tags.length) { %>
+            <% filterParams.tags.forEach(tag => { %>
+                <input type="hidden" name="tags[]" value="<%= tag %>">
+            <% }) %>
+        <% } %>
+    </div>
+<div class="filter-section">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label for="char-filter-input" class="form-label">Nhân vật (Gõ hoặc chọn)</label>
+            <div class="char-filter-wrapper d-flex gap-2">
+                <div class="position-relative" style="flex: 1;">
+                    <input type="text" 
+                           id="char-filter-input" 
+                           name="name"
+                           class="form-control" 
+                           placeholder="Gõ tên hoặc chọn từ danh sách..." 
+                           autocomplete="off"
+                           value="<%= typeof filterParams !== 'undefined' && filterParams.name ? filterParams.name : '' %>">
+                    <button type="button" 
+                            id="char-filter-dropdown-btn" 
+                            class="btn btn-sm btn-outline-secondary position-absolute" 
+                            style="top: 50%; right: 5px; transform: translateY(-50%); padding: 2px 8px; z-index: 10;"
+                            title="Hiển thị danh sách">
+                        ▼
+                    </button>
+                </div>
+                <button type="submit" 
+                        id="char-filter-search-btn" 
+                        class="btn btn-primary" 
+                        title="Tìm kiếm"
+                        style="white-space: nowrap;">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+            <!-- Hidden select for compatibility with existing filter-controller.js -->
+            <select id="char-filter" class="form-select" style="display: none;">
+                <option value="all" selected>Tất cả</option>
+                <% if (typeof baseNames !== 'undefined' && baseNames) { %>
+                    <% baseNames.forEach(baseName => { %>
+                        <option value="<%= baseName %>" <%= typeof filterParams !== 'undefined' && filterParams.name === baseName ? 'selected' : '' %>><%= baseName %></option>
+                    <% }); %>
+                <% } %>
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <label for="attr-filter" class="form-label">Thuộc tính</label>
+            <select id="attr-filter" name="attr" class="form-select">
+                <option value="all" <%= typeof filterParams !== 'undefined' && filterParams.attr === 'all' ? 'selected' : '' %>>Tất cả</option>
+                <option value="Fire" <%= typeof filterParams !== 'undefined' && filterParams.attr === 'Fire' ? 'selected' : '' %>>Fire</option>
+                <option value="Water" <%= typeof filterParams !== 'undefined' && filterParams.attr === 'Water' ? 'selected' : '' %>>Water</option>
+                <option value="Wind" <%= typeof filterParams !== 'undefined' && filterParams.attr === 'Wind' ? 'selected' : '' %>>Wind</option>
+                <option value="Thunder" <%= typeof filterParams !== 'undefined' && filterParams.attr === 'Thunder' ? 'selected' : '' %>>Thunder</option>
+                <option value="Light" <%= typeof filterParams !== 'undefined' && filterParams.attr === 'Light' ? 'selected' : '' %>>Light</option>
+                <option value="Dark" <%= typeof filterParams !== 'undefined' && filterParams.attr === 'Dark' ? 'selected' : '' %>>Dark</option>
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <label for="cv-filter" class="form-label">Diễn viên lồng tiếng (CV)</label>
+            <select id="cv-filter" name="cv" class="form-select">
+                <option value="all" <%= typeof filterParams !== 'undefined' && filterParams.cv === 'all' ? 'selected' : '' %>>Tất cả</option>
+                <% if (typeof cvs !== 'undefined' && cvs) { %>
+                    <% cvs.forEach(cv => { %>
+                        <option value="<%= cv %>" <%= typeof filterParams !== 'undefined' && filterParams.cv === cv ? 'selected' : '' %>><%= cv %></option>
+                    <% }); %>
+                <% } %>
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label">Độ hiếm</label>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="rarity" id="rarity-all" value="all" <%= typeof filterParams !== 'undefined' && filterParams.rarity === 'all' ? 'checked' : 'checked' %>>
+                <label class="form-check-label" for="rarity-all">Tất cả</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="rarity" id="rarity-ssr" value="SSR" <%= typeof filterParams !== 'undefined' && filterParams.rarity === 'SSR' ? 'checked' : '' %>>
+                <label class="form-check-label" for="rarity-ssr">SSR</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="rarity" id="rarity-sr" value="SR" <%= typeof filterParams !== 'undefined' && filterParams.rarity === 'SR' ? 'checked' : '' %>>
+                <label class="form-check-label" for="rarity-sr">SR</label>
+            </div>
+        </div>
+    </div>
+
+    <hr>
+
+    <div class="row g-3 align-items-center">
+        <div class="col-auto">
+            <label class="form-label">Sắp xếp theo:</label>
+        </div>
+        <div class="col-auto">
+            <div class="btn-group" role="group">
+                <button type="button" class="btn btn-outline-primary sort-btn <%= filterParams && filterParams.sort === 'hp' ? 'active' : '' %>" data-sort="hp">HP</button>
+                <button type="button" class="btn btn-outline-primary sort-btn <%= filterParams && filterParams.sort === 'atk' ? 'active' : '' %>" data-sort="atk">ATK</button>
+                <button type="button" class="btn btn-outline-primary sort-btn <%= filterParams && filterParams.sort === 'def' ? 'active' : '' %>" data-sort="def">DEF</button>
+            </div>
+        </div>
+        <div class="col-auto">
+            <button id="toggle-order-btn" type="button" class="btn btn-outline-secondary">
+                Thứ tự (<%= (filterParams && filterParams.order ? filterParams.order : 'asc').toUpperCase() %>)
+            </button>
+        </div>
+        <div class="col-auto">
+            <button id="advance-filter-btn" type="button" class="btn btn-outline-info" data-bs-toggle="modal" data-bs-target="#advanceFilterModal">Bộ lọc nâng cao</button>
+        </div>
+        <div class="col-auto ms-auto">
+            <button type="button" id="reset-btn" class="btn btn-secondary" onclick="window.location.href = window.location.pathname;">Xóa bộ lọc</button>
+        </div>
+    </div>
+</div>
+</form>
+</div>
+
+<div id="compare-message" class="text-center">
+    <p>Chọn một nhân vật khác để so sánh hoặc <button id="cancel-compare" class="btn btn-danger btn-sm">Hủy</button></p>
+</div>
+
+<!-- Modal cho bộ lọc nâng cao -->
+<%- include('filter-modal') %>
+<script id="preselected-tags" type="application/json"><%- JSON.stringify(filterParams && filterParams.tags ? filterParams.tags : []) %></script>
+
+<script>
+// Character filter combobox logic - FREE TYPING with dropdown option
+document.addEventListener('DOMContentLoaded', function() {
+    const charInput = document.getElementById('char-filter-input');
+    const charSelect = document.getElementById('char-filter');
+    const dropdownBtn = document.getElementById('char-filter-dropdown-btn');
+    const searchBtn = document.getElementById('char-filter-search-btn');
+    
+    if (!charInput || !charSelect) return;
+    
+    let isSelectingFromDropdown = false;
+    
+    // Function to perform search
+    function performSearch() {
+        const value = charInput.value.trim();
+        
+        if (value === '') {
+            // Empty input → show all
+            charSelect.value = 'all';
+        } else {
+            // User is typing freely - set to 'all' and let filter-controller handle partial match
+            charSelect.value = 'all';
+        }
+        
+        // Trigger filter
+        charSelect.dispatchEvent(new Event('change'));
+        
+        // Manual filter by name (partial match)
+        filterUnitsByName(value);
+    }
+    
+    // Search button click handler - submit form
+    const filterForm = document.getElementById('filter-form');
+    if (searchBtn && filterForm) {
+        searchBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            // Reset to page 1 when filtering
+            const pageInput = filterForm.querySelector('input[name="page"]');
+            if (pageInput) pageInput.remove();
+            filterForm.submit();
+        });
+    }
+    
+    // Enter key handler - submit form
+    if (charInput && filterForm) {
+        charInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const pageInput = filterForm.querySelector('input[name="page"]');
+                if (pageInput) pageInput.remove();
+                filterForm.submit();
+            }
+        });
+    }
+    
+    // Manual filter function for free text search
+    function filterUnitsByName(searchTerm) {
+        const unitItems = document.querySelectorAll('.unit-item');
+        const term = searchTerm.toLowerCase();
+        
+        unitItems.forEach(item => {
+            const unitName = item.getAttribute('data-name').toLowerCase();
+            
+            if (term === '' || unitName.includes(term)) {
+                item.style.display = '';
+            } else {
+                item.style.display = 'none';
+            }
+        });
+    }
+    
+    // Dropdown button - show all options
+    dropdownBtn?.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        showCustomDropdown();
+    });
+    
+    // Custom dropdown
+    function showCustomDropdown() {
+        const existingDropdown = document.getElementById('char-custom-dropdown');
+        if (existingDropdown) {
+            existingDropdown.remove();
+            return;
+        }
+        
+        const dropdown = document.createElement('div');
+        dropdown.id = 'char-custom-dropdown';
+        dropdown.style.cssText = `
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 30px;
+            max-height: 300px;
+            overflow-y: auto;
+            background: white;
+            border: 1px solid #ced4da;
+            border-radius: 0.375rem;
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+            z-index: 9999;
+            margin-top: 2px;
+        `;
+        
+        // Add "Tất cả" option
+        const allOption = document.createElement('div');
+        allOption.textContent = 'Tất cả';
+        allOption.className = 'dropdown-item-custom';
+        allOption.style.cssText = 'padding: 10px 15px; cursor: pointer; border-bottom: 1px solid #f0f0f0; font-weight: 500;';
+        allOption.addEventListener('mouseenter', function() { this.style.background = '#e9ecef'; });
+        allOption.addEventListener('mouseleave', function() { this.style.background = 'white'; });
+        allOption.addEventListener('click', function(e) {
+            e.stopPropagation();
+            isSelectingFromDropdown = true;
+            charInput.value = '';
+            charSelect.value = 'all';
+            charSelect.dispatchEvent(new Event('change'));
+            dropdown.remove();
+        });
+        dropdown.appendChild(allOption);
+        
+        // Add character options
+        const options = Array.from(charSelect.options).slice(1); // Skip "Tất cả"
+        const currentValue = charInput.value.toLowerCase();
+        
+        options.forEach(opt => {
+            const div = document.createElement('div');
+            div.textContent = opt.value;
+            div.className = 'dropdown-item-custom';
+            div.style.cssText = 'padding: 10px 15px; cursor: pointer; border-bottom: 1px solid #f0f0f0;';
+            div.setAttribute('data-value', opt.value);
+            
+            // Highlight if matches current input
+            if (currentValue && opt.value.toLowerCase().includes(currentValue)) {
+                div.style.background = '#fff3cd';
+            }
+            
+            div.addEventListener('mouseenter', function() { this.style.background = '#e9ecef'; });
+            div.addEventListener('mouseleave', function() { 
+                this.style.background = (currentValue && opt.value.toLowerCase().includes(currentValue)) ? '#fff3cd' : 'white'; 
+            });
+            div.addEventListener('click', function(e) {
+                e.stopPropagation();
+                isSelectingFromDropdown = true;
+                charInput.value = opt.value;
+                charSelect.value = opt.value;
+                charSelect.dispatchEvent(new Event('change'));
+                // Also trigger search to ensure filtering works
+                filterUnitsByName(opt.value);
+                dropdown.remove();
+            });
+            dropdown.appendChild(div);
+        });
+        
+        const inputWrapper = charInput.closest('.position-relative') || charInput.parentElement;
+        if (inputWrapper) {
+            inputWrapper.style.position = 'relative';
+            inputWrapper.appendChild(dropdown);
+        }
+        
+        // Close dropdown when clicking outside
+        setTimeout(() => {
+            const closeHandler = function(e) {
+                if (!dropdown.contains(e.target) && 
+                    e.target !== charInput && 
+                    e.target !== dropdownBtn && 
+                    e.target !== searchBtn &&
+                    !searchBtn.contains(e.target)) {
+                    dropdown.remove();
+                    document.removeEventListener('click', closeHandler);
+                }
+            };
+            document.addEventListener('click', closeHandler);
+        }, 0);
+    }
+    
+    // Close dropdown when modal opens
+    const modals = document.querySelectorAll('.modal');
+    modals.forEach(modal => {
+        modal.addEventListener('show.bs.modal', function() {
+            const existingDropdown = document.getElementById('char-custom-dropdown');
+            if (existingDropdown) {
+                existingDropdown.remove();
+            }
+        });
+    });
+    
+    // Filter dropdown items as user types
+    charInput.addEventListener('keyup', function(e) {
+        // Don't interfere with arrow keys
+        if (['ArrowDown', 'ArrowUp', 'Enter', 'Escape'].includes(e.key)) {
+            return;
+        }
+        
+        const customDropdown = document.getElementById('char-custom-dropdown');
+        if (customDropdown) {
+            const searchTerm = this.value.toLowerCase();
+            const items = customDropdown.querySelectorAll('.dropdown-item-custom');
+            
+            let visibleCount = 0;
+            items.forEach(item => {
+                const text = item.textContent.toLowerCase();
+                const isAll = text.includes('tất cả');
+                
+                if (isAll || text.includes(searchTerm)) {
+                    item.style.display = '';
+                    visibleCount++;
+                    
+                    // Highlight matching items
+                    if (!isAll && searchTerm && text.includes(searchTerm)) {
+                        item.style.background = '#fff3cd';
+                    }
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+            
+            // If no matches, show message
+            if (visibleCount === 1) { // Only "Tất cả"
+                const noMatch = document.createElement('div');
+                noMatch.textContent = 'Không tìm thấy nhân vật';
+                noMatch.style.cssText = 'padding: 10px 15px; color: #6c757d; font-style: italic;';
+                noMatch.className = 'no-match-message';
+                customDropdown.appendChild(noMatch);
+            } else {
+                const noMatchMsg = customDropdown.querySelector('.no-match-message');
+                if (noMatchMsg) noMatchMsg.remove();
+            }
+        }
+    });
+});
+</script>
+

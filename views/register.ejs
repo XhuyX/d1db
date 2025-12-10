@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng ký - Deep One</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/css/styles.css" rel="stylesheet">
+    <style>
+        .register-container {
+            max-width: 450px;
+            margin: 80px auto;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        .register-title {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #4a5568;
+        }
+        .password-requirements {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="dreamy-background"></div>
+
+    <div class="register-container">
+        <h2 class="register-title">Đăng Ký</h2>
+        
+        <% if (errorMessage) { %>
+            <div class="alert alert-danger" role="alert">
+                <i class="bi bi-exclamation-triangle"></i> <%= errorMessage %>
+            </div>
+        <% } %>
+
+        <% if (successMessage) { %>
+            <div class="alert alert-success" role="alert">
+                <i class="bi bi-check-circle"></i> <%= successMessage %>
+            </div>
+            <% if (redirect) { %>
+                <script>
+                    setTimeout(() => {
+                        window.location.href = '<%= redirect %>';
+                    }, 1500);
+                </script>
+            <% } %>
+        <% } else { %>
+
+        <form method="post" action="/register" id="registerForm">
+            <div class="mb-3">
+                <label for="username" class="form-label">Tên đăng nhập</label>
+                <input type="text" class="form-control" id="username" name="username" 
+                       required minlength="3" maxlength="50"
+                       pattern="[a-zA-Z0-9_]+" 
+                       title="Chỉ được chứa chữ cái, số và dấu gạch dưới">
+                <small class="form-text text-muted">Tối thiểu 3 ký tự, chỉ chứa chữ cái, số và dấu gạch dưới</small>
+            </div>
+            
+            <div class="mb-3">
+                <label for="password" class="form-label">Mật khẩu</label>
+                <input type="password" class="form-control" id="password" name="password" 
+                       required minlength="6" maxlength="100">
+                <div class="password-requirements">
+                    Mật khẩu phải có ít nhất 6 ký tự
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label for="confirmPassword" class="form-label">Xác nhận mật khẩu</label>
+                <input type="password" class="form-control" id="confirmPassword" name="confirmPassword" 
+                       required minlength="6" maxlength="100">
+            </div>
+            
+            <button type="submit" class="btn btn-primary w-100 mb-3">Đăng ký</button>
+        </form>
+
+        <% } %>
+
+        <div class="text-center mt-3">
+            <p class="mb-2">Đã có tài khoản?</p>
+            <a href="/login" class="btn btn-outline-secondary btn-sm">Đăng nhập</a>
+        </div>
+
+        <div class="text-center mt-3">
+            <a href="/characters" class="text-decoration-none text-muted">
+                Xem danh sách nhân vật (Không cần đăng nhập)
+            </a>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Validate password match on client side
+        document.getElementById('registerForm')?.addEventListener('submit', function(e) {
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            if (password !== confirmPassword) {
+                e.preventDefault();
+                alert('Mật khẩu xác nhận không khớp!');
+                return false;
+            }
+        });
+    </script>
+</body>
+</html>
+
+
+

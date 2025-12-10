@@ -1,0 +1,47 @@
+{
+  "name": "deep-one-database",
+  "version": "1.0.0",
+  "description": "Deep One Database - Game Character Management System",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "scrape:units": "node scrapers/unitCollector.js",
+    "scrape:equipment": "node scrapers/equipmentCollector.js",
+    "translate:units": "node scrapers/translator.js --units",
+    "translate:equipment": "node scrapers/translator.js --equipment",
+    "translate:all": "node scrapers/translator.js",
+    "migrate": "node scripts/migrate-to-mongodb.js",
+    "import-data": "node scripts/import-data-to-mongodb.js",
+    "upload:cloudinary": "node scripts/upload-to-cloudinary.js",
+    "upload:equipment:cloudinary": "node scripts/upload-equipment-to-cloudinary.js"
+  },
+  "keywords": [
+    "game",
+    "database",
+    "characters"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "axios": "^1.6.2",
+    "cheerio": "^1.0.0-rc.12",
+    "cloudinary": "^2.8.0",
+    "deepl-node": "^1.10.0",
+    "dotenv": "^16.6.1",
+    "ejs": "^3.1.9",
+    "express": "^4.18.2",
+    "express-rate-limit": "^7.1.5",
+    "express-session": "^1.17.3",
+    "express-validator": "^7.0.1",
+    "helmet": "^7.1.0",
+    "mongodb": "^6.3.0",
+    "mongoose": "^7.7.0",
+    "p-limit": "^5.0.0",
+    "winston": "^3.11.0",
+    "bcrypt": "^5.1.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}

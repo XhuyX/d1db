@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Deep One Database</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/css/styles.css" rel="stylesheet">
+    <style>
+        .admin-container {
+            max-width: 1200px;
+            margin: 50px auto;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        .admin-header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #0d6efd;
+        }
+        .admin-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        .admin-section h3 {
+            color: #495057;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .action-btn {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+        .status-ready { background-color: #28a745; }
+        .status-warning { background-color: #ffc107; }
+        .status-error { background-color: #dc3545; }
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #0d6efd;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+        .warning-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+        .spinner-border-sm {
+            width: 1rem;
+            height: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="dreamy-background"></div>
+
+    <div class="admin-container">
+        <!-- Header -->
+        <div class="admin-header">
+            <h1 class="display-4"> Admin Panel</h1>
+            <p class="text-muted mb-3">Quản lý hệ thống Deep One Database</p>
+            <div>
+                <span class="badge bg-primary me-2">Admin: <%= currentUser.username %></span>
+                <a href="/characters" class="btn btn-sm btn-outline-primary me-2">Trang chủ</a>
+                <a href="/logout" class="btn btn-sm btn-outline-danger">Đăng xuất</a>
+            </div>
+        </div>
+
+        <!-- Status Messages -->
+        <% if (status === 'success') { %>
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <strong> Thành công!</strong> <%= message %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        <% } else if (status === 'error') { %>
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <strong> Lỗi!</strong> <%= message %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        <% } %>
+
+        <!-- Data Collection Section -->
+        <div class="admin-section">
+            <h3>
+                <span></span>
+                <span>Thu thập dữ liệu (Web Scraping)</span>
+            </h3>
+            
+            <div class="info-box">
+                <strong> Lưu ý:</strong> Quá trình crawl có thể mất 5-10 phút. 
+                Dữ liệu sẽ được lưu vào thư mục <code>data/cache/</code>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <span class="status-indicator status-ready"></span>
+                                Crawl Nhân Vật
+                            </h5>
+                            <p class="card-text">Thu thập dữ liệu nhân vật từ wiki game</p>
+                            <ul class="small text-muted">
+                                <li>Crawl từ: <a href="https://tonofura.wikiru.jp" target="_blank">tonofura.wikiru.jp</a></li>
+                                <li>Output: <code>data/cache/units.json</code></li>
+                                <li>Images: <code>public/assets/sr/</code>, <code>public/assets/ssr/</code></li>
+                            </ul>
+                            <button type="button" class="action-btn btn btn-primary" onclick="startJob('scrape-units', 'Crawl Nhân Vật')">
+                                <span> Crawl Nhân Vật</span>
+                                <span>→</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <span class="status-indicator status-ready"></span>
+                                Crawl Trang Bị
+                            </h5>
+                            <p class="card-text">Thu thập dữ liệu trang bị từ wiki game</p>
+                            <ul class="small text-muted">
+                                <li>Crawl từ: <a href="https://tonofura.wikiru.jp" target="_blank">tonofura.wikiru.jp</a></li>
+                                <li>Output: <code>data/cache/equipments.json</code></li>
+                                <li>Images: <code>public/assets/equipment/ssr/</code></li>
+                            </ul>
+                            <button type="button" class="action-btn btn btn-info" onclick="startJob('scrape-equipment', 'Crawl Trang Bị')">
+                                <span> Crawl Trang Bị</span>
+                                <span>→</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Translation Section -->
+        <div class="admin-section">
+            <h3>
+                <span></span>
+                <span>Dịch dữ liệu (Translation)</span>
+            </h3>
+            
+            <div class="warning-box">
+                <strong> Cảnh báo:</strong> Quá trình dịch có thể mất 30-60 phút. 
+                Sử dụng Google Translate (unofficial), có thể bị rate limit.
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <span class="status-indicator status-warning"></span>
+                                Dịch Nhân Vật
+                            </h5>
+                            <p class="card-text">Dịch dữ liệu nhân vật từ tiếng Nhật sang tiếng Anh</p>
+                            <ul class="small text-muted">
+                                <li>Input: <code>data/cache/units.json</code></li>
+                                <li>Output: <code>data/cache/output.json</code></li>
+                                <li>Dịch: Skill, Abilities, Awakenings</li>
+                                <li>Thời gian: ~30-60 phút</li>
+                            </ul>
+                            <button type="button" class="action-btn btn btn-success" onclick="startJob('translate-units', 'Dịch Nhân Vật')">
+                                <span> Dịch Nhân Vật</span>
+                                <span>→</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <span class="status-indicator status-warning"></span>
+                                Dịch Trang Bị
+                            </h5>
+                            <p class="card-text">Dịch dữ liệu trang bị từ tiếng Nhật sang tiếng Anh</p>
+                            <ul class="small text-muted">
+                                <li>Input: <code>data/cache/equipments.json</code></li>
+                                <li>Output: <code>data/cache/output_equipments.json</code></li>
+                                <li>Dịch: Name, Abilities</li>
+                                <li>Thời gian: ~10-20 phút</li>
+                            </ul>
+                            <button type="button" class="action-btn btn btn-warning" onclick="startJob('translate-equipment', 'Dịch Trang Bị')">
+                                <span> Dịch Trang Bị</span>
+                                <span>→</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Info -->
+        <div class="admin-section">
+            <h3>
+                <span></span>
+                <span>Thông tin hệ thống</span>
+            </h3>
+            
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h2 class="text-primary"></h2>
+                            <h5>Nhân vật</h5>
+                            <p class="text-muted mb-0">
+                                <small>File: <code>output.json</code></small>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h2 class="text-info"></h2>
+                            <h5>Trang bị</h5>
+                            <p class="text-muted mb-0">
+                                <small>File: <code>output_equipments.json</code></small>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h2 class="text-success"></h2>
+                            <h5>Người dùng</h5>
+                            <p class="text-muted mb-0">
+                                <small>Quản lý qua hệ thống đăng ký (MongoDB)</small>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Workflow Guide -->
+        <div class="admin-section">
+            <h3>
+                <span></span>
+                <span>Quy trình làm việc</span>
+            </h3>
+            
+            <div class="alert alert-light">
+                <h6>Cập nhật dữ liệu từ wiki:</h6>
+                <ol>
+                    <li>Click <strong>" Crawl Nhân Vật"</strong> → Đợi hoàn thành (~5-10 phút)</li>
+                    <li>Click <strong>" Crawl Trang Bị"</strong> → Đợi hoàn thành (~5-10 phút)</li>
+                    <li>Click <strong>" Dịch Nhân Vật"</strong> → Đợi hoàn thành (~30-60 phút)</li>
+                    <li>Click <strong>" Dịch Trang Bị"</strong> → Đợi hoàn thành (~10-20 phút)</li>
+                    <li> Xong! Dữ liệu đã được cập nhật</li>
+                </ol>
+                
+                <h6 class="mt-3">Lưu ý:</h6>
+                <ul class="mb-0">
+                    <li>Các quá trình chạy trong background</li>
+                    <li>Xem logs trong terminal server</li>
+                    <li>Không tắt terminal khi đang chạy</li>
+                    <li>Translator có thể bị rate limit nếu quá nhiều requests</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="text-center mt-4">
+            <a href="/characters" class="btn btn-outline-primary me-2">
+ Xem nhân vật
+            </a>
+            <a href="/equipments" class="btn btn-outline-info me-2">
+ Xem trang bị
+            </a>
+            <a href="/my-units" class="btn btn-outline-success">
+ Nhân vật của tôi
+            </a>
+        </div>
+    </div>
+
+    <!-- Logs Modal -->
+    <div class="modal fade" id="logsModal" tabindex="-1" aria-labelledby="logsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title" id="logsModalLabel">
+                        <span id="jobTitle">Đang chạy...</span>
+                        <span class="badge bg-secondary ms-2" id="jobStatus">Running</span>
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-0">
+                    <div id="logsContainer" class="logs-container">
+                        <div class="text-center p-3 text-muted">
+                            <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+                            Đang kết nối...
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                    <button type="button" class="btn btn-primary" id="autoScrollBtn" onclick="toggleAutoScroll()">
+                        <span id="autoScrollIcon"></span> Auto-scroll
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentEventSource = null;
+        let autoScroll = true;
+        let logsModal = null;
+
+        // Initialize modal
+        document.addEventListener('DOMContentLoaded', function() {
+            logsModal = new bootstrap.Modal(document.getElementById('logsModal'));
+        });
+
+        function startJob(endpoint, jobName) {
+            if (!confirm(`Bạn có chắc muốn ${jobName.toLowerCase()}?\n\nQuá trình này có thể mất vài phút.`)) {
+                return;
+            }
+
+            // Show modal
+            document.getElementById('jobTitle').textContent = jobName;
+            document.getElementById('jobStatus').textContent = 'Running';
+            document.getElementById('jobStatus').className = 'badge bg-primary ms-2';
+            document.getElementById('logsContainer').innerHTML = '<div class="text-center p-3 text-muted"><div class="spinner-border spinner-border-sm me-2" role="status"></div>Đang khởi động...</div>';
+            logsModal.show();
+
+            // Start job via AJAX
+            fetch(`/admin/${endpoint}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.jobId) {
+                    connectLogs(data.jobId, jobName);
+                } else {
+                    showError('Không nhận được jobId từ server');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showError('Lỗi khi khởi động job: ' + error.message);
+            });
+        }
+
+        function connectLogs(jobId, jobName) {
+            // Close existing connection
+            if (currentEventSource) {
+                currentEventSource.close();
+            }
+
+            // Clear logs container
+            document.getElementById('logsContainer').innerHTML = '';
+
+            // Connect to SSE
+            const eventSource = new EventSource(`/admin/logs/${jobId}`);
+            currentEventSource = eventSource;
+
+            eventSource.onmessage = function(event) {
+                const data = JSON.parse(event.data);
+
+                if (data.type === 'connected') {
+                    console.log('Connected to log stream');
+                } else if (data.type === 'status') {
+                    updateStatus(data.status);
+                } else if (data.type === 'finished') {
+                    eventSource.close();
+                    currentEventSource = null;
+                } else if (data.type === 'error') {
+                    addLog(data.message, 'error');
+                } else {
+                    // Regular log entry
+                    addLog(data.message, data.type || 'info', data.timestamp);
+                }
+            };
+
+            eventSource.onerror = function(error) {
+                console.error('SSE Error:', error);
+                addLog(' Mất kết nối với server. Đang thử kết nối lại...', 'error');
+                // Try to reconnect after 3 seconds
+                setTimeout(() => {
+                    if (currentEventSource === eventSource) {
+                        connectLogs(jobId, jobName);
+                    }
+                }, 3000);
+            };
+        }
+
+        function addLog(message, type = 'info', timestamp = null) {
+            const container = document.getElementById('logsContainer');
+            const logEntry = document.createElement('div');
+            logEntry.className = `log-entry log-${type}`;
+            
+            const time = timestamp || new Date().toLocaleTimeString('vi-VN');
+            const icon = type === 'error' ? '' : type === 'success' ? '' : '';
+            
+            logEntry.innerHTML = `
+                <span class="log-time">[${time}]</span>
+                <span class="log-icon">${icon}</span>
+                <span class="log-message">${escapeHtml(message)}</span>
+            `;
+            
+            container.appendChild(logEntry);
+            
+            // Auto-scroll to bottom
+            if (autoScroll) {
+                container.scrollTop = container.scrollHeight;
+            }
+        }
+
+        function updateStatus(status) {
+            const statusBadge = document.getElementById('jobStatus');
+            statusBadge.textContent = status === 'completed' ? 'Completed' : status === 'error' ? 'Error' : 'Running';
+            statusBadge.className = status === 'completed' ? 'badge bg-success ms-2' : 
+                                    status === 'error' ? 'badge bg-danger ms-2' : 
+                                    'badge bg-primary ms-2';
+        }
+
+        function showError(message) {
+            const container = document.getElementById('logsContainer');
+            container.innerHTML = `<div class="alert alert-danger m-3">${escapeHtml(message)}</div>`;
+            updateStatus('error');
+        }
+
+        function toggleAutoScroll() {
+            autoScroll = !autoScroll;
+            const btn = document.getElementById('autoScrollBtn');
+            const icon = document.getElementById('autoScrollIcon');
+            
+            if (autoScroll) {
+                icon.textContent = '';
+                btn.classList.remove('btn-outline-primary');
+                btn.classList.add('btn-primary');
+                // Scroll to bottom
+                const container = document.getElementById('logsContainer');
+                container.scrollTop = container.scrollHeight;
+            } else {
+                icon.textContent = '';
+                btn.classList.remove('btn-primary');
+                btn.classList.add('btn-outline-primary');
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Close SSE connection when modal is closed
+        document.getElementById('logsModal').addEventListener('hidden.bs.modal', function() {
+            if (currentEventSource) {
+                currentEventSource.close();
+                currentEventSource = null;
+            }
+        });
+
+        // Auto-dismiss alerts after 5 seconds
+        setTimeout(() => {
+            const alerts = document.querySelectorAll('.alert-dismissible');
+            alerts.forEach(alert => {
+                const closeBtn = alert.querySelector('.btn-close');
+                if (closeBtn) closeBtn.click();
+            });
+        }, 5000);
+    </script>
+
+    <style>
+        .logs-container {
+            height: 600px;
+            overflow-y: auto;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 13px;
+            padding: 15px;
+            line-height: 1.6;
+        }
+
+        .log-entry {
+            margin-bottom: 4px;
+            word-wrap: break-word;
+        }
+
+        .log-time {
+            color: #808080;
+            margin-right: 8px;
+        }
+
+        .log-icon {
+            margin-right: 8px;
+        }
+
+        .log-message {
+            color: #d4d4d4;
+        }
+
+        .log-info .log-message {
+            color: #d4d4d4;
+        }
+
+        .log-error .log-message {
+            color: #f48771;
+        }
+
+        .log-success .log-message {
+            color: #89d185;
+        }
+
+        .logs-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .logs-container::-webkit-scrollbar-track {
+            background: #252526;
+        }
+
+        .logs-container::-webkit-scrollbar-thumb {
+            background: #424242;
+            border-radius: 4px;
+        }
+
+        .logs-container::-webkit-scrollbar-thumb:hover {
+            background: #4e4e4e;
+        }
+    </style>
+</body>
+</html>
+

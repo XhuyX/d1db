@@ -1,0 +1,213 @@
+<div class="modal fade" id="unitDetailModal" tabindex="-1" aria-labelledby="unitDetailModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-background-pattern"></div>
+            <div class="modal-header">
+                <h5 class="modal-title" id="unitDetailModalLabel">Character Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
+                <div id="single-view" class="row">
+                    <div class="row mb-3">
+                        <div class="col-auto image-container d-flex align-items-start">
+                        <div class="position-relative d-inline-block">
+                            <img id="detail-img" src="" class="character-image rounded-circle" alt=""
+                                 onerror="this.style.display='none'; document.getElementById('detail-fallback-image').style.display='flex';">
+                            <div id="detail-fallback-image" class="fallback-image position-absolute top-0 start-50 translate-middle-x" style="display: none;">
+                                <span id="detail-fallback-text"></span>
+                            </div>
+                        </div>
+                    </div>
+                        <div class="col text-start">
+                        <h4 id="detail-name" class="mb-2"></h4>
+                            <div class="mb-2 d-flex align-items-center gap-2">
+                            <span id="detail-rarity" class="badge me-2"></span>
+                                <img id="detail-attribute-img" src="" alt="" style="width: 24px; height: 24px; object-fit: contain;">
+                        </div>
+                            <p class="text-muted mb-2">CV: <span id="detail-cv"></span></p>
+                        <div class="stats-section">
+                                <div class="d-flex flex-column gap-1">
+                                    <span><strong>HP:</strong> <span id="detail-hp"></span></span>
+                                    <span><strong>ATK:</strong> <span id="detail-atk"></span></span>
+                                    <span><strong>DEF:</strong> <span id="detail-def"></span></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="accordion" id="abilitiesAccordion">
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSkill">
+                                        <strong>Skill</strong>
+                                    </button>
+                                </h2>
+                                <div id="collapseSkill" class="accordion-collapse collapse show" data-bs-parent="#abilitiesAccordion">
+                                    <div class="accordion-body p-0">
+                            <div class="ability-content skill-content" id="detail-skill"></div>
+                                    </div>
+                                </div>
+                        </div>
+                        
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseAbi1">
+                                        <strong>Ability 1</strong>
+                                    </button>
+                                </h2>
+                                <div id="collapseAbi1" class="accordion-collapse collapse" data-bs-parent="#abilitiesAccordion">
+                                    <div class="accordion-body p-0">
+                            <div class="ability-content" id="detail-abi1"></div>
+                                    </div>
+                                </div>
+                        </div>
+                        
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseAbi2">
+                                        <strong>Ability 2</strong>
+                                    </button>
+                                </h2>
+                                <div id="collapseAbi2" class="accordion-collapse collapse" data-bs-parent="#abilitiesAccordion">
+                                    <div class="accordion-body p-0">
+                            <div class="ability-content" id="detail-abi2"></div>
+                                    </div>
+                                </div>
+                        </div>
+                        
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSpAbi">
+                                        <strong class="support-ability-title">Support Ability</strong>
+                                    </button>
+                                </h2>
+                                <div id="collapseSpAbi" class="accordion-collapse collapse" data-bs-parent="#abilitiesAccordion">
+                                    <div class="accordion-body p-0">
+                            <div class="ability-content" id="detail-spAbi"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div id="awkn-sections" class="accordion" style="margin-top: 0.5rem;">
+                            <!-- Awakening abilities will be added here -->
+                        </div>
+                    </div>
+                </div>
+                <div id="compare-view" class="row" style="display: none;">
+                    <div class="col-md-6">
+                        <!-- Character 1 content -->
+                        <div class="row mb-3">
+                            <div class="col-auto image-container d-flex align-items-start">
+                            <div class="position-relative d-inline-block">
+                                <img id="compare-img1" src="" class="character-image rounded-circle" alt=""
+                                     onerror="this.style.display='none'; document.getElementById('compare-fallback1').style.display='flex';">
+                                <div id="compare-fallback1" class="fallback-image position-absolute top-0 start-50 translate-middle-x" style="display: none;">
+                                    <span id="compare-fallback-text1"></span>
+                                </div>
+                            </div>
+                        </div>
+                            <div class="col text-start">
+                            <h4 id="compare-name1" class="mb-2"></h4>
+                                <div class="mb-2 d-flex align-items-center gap-2">
+                                <span id="compare-rarity1" class="badge me-2"></span>
+                                    <img id="compare-attribute-img1" src="" alt="" style="width: 24px; height: 24px; object-fit: contain;">
+                            </div>
+                                <p class="text-muted mb-2">CV: <span id="compare-cv1"></span></p>
+                            <div class="stats-section">
+                                    <div class="d-flex flex-column gap-1">
+                                        <span><strong>HP:</strong> <span id="compare-hp1"></span></span>
+                                        <span><strong>ATK:</strong> <span id="compare-atk1"></span></span>
+                                        <span><strong>DEF:</strong> <span id="compare-def1"></span></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-center" style="display: none;">
+                            <!-- Old layout - hidden -->
+                        </div>
+                        <div>
+                            <div class="ability-section">
+                                <div class="ability-title">Skill</div>
+                                <div class="ability-content skill-content" id="compare-skill1"></div>
+                            </div>
+                            <div class="ability-section">
+                                <div class="ability-title">Ability 1</div>
+                                <div class="ability-content" id="compare-abi11"></div>
+                            </div>
+                            <div class="ability-section">
+                                <div class="ability-title">Ability 2</div>
+                                <div class="ability-content" id="compare-abi21"></div>
+                            </div>
+                            <div class="ability-section">
+                                <div class="ability-title support-ability-title">Support Ability</div>
+                                <div class="ability-content" id="compare-spAbi1"></div>
+                            </div>
+                            <div id="compare-awkn1">
+                                <!-- Awakening abilities for unit 1 -->
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <!-- Character 2 content -->
+                        <div class="row mb-3">
+                            <div class="col-auto image-container d-flex align-items-start">
+                            <div class="position-relative d-inline-block">
+                                <img id="compare-img2" src="" class="character-image rounded-circle" alt=""
+                                     onerror="this.style.display='none'; document.getElementById('compare-fallback2').style.display='flex';">
+                                <div id="compare-fallback2" class="fallback-image position-absolute top-0 start-50 translate-middle-x" style="display: none;">
+                                    <span id="compare-fallback-text2"></span>
+                                </div>
+                            </div>
+                        </div>
+                            <div class="col text-start">
+                            <h4 id="compare-name2" class="mb-2"></h4>
+                                <div class="mb-2 d-flex align-items-center gap-2">
+                                <span id="compare-rarity2" class="badge me-2"></span>
+                                    <img id="compare-attribute-img2" src="" alt="" style="width: 24px; height: 24px; object-fit: contain;">
+                            </div>
+                                <p class="text-muted mb-2">CV: <span id="compare-cv2"></span></p>
+                            <div class="stats-section">
+                                    <div class="d-flex flex-column gap-1">
+                                        <span><strong>HP:</strong> <span id="compare-hp2"></span></span>
+                                        <span><strong>ATK:</strong> <span id="compare-atk2"></span></span>
+                                        <span><strong>DEF:</strong> <span id="compare-def2"></span></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-center" style="display: none;">
+                            <!-- Old layout - hidden -->
+                        </div>
+                        <div>
+                            <div class="ability-section">
+                                <div class="ability-title">Skill</div>
+                                <div class="ability-content skill-content" id="compare-skill2"></div>
+                            </div>
+                            <div class="ability-section">
+                                <div class="ability-title">Ability 1</div>
+                                <div class="ability-content" id="compare-abi12"></div>
+                            </div>
+                            <div class="ability-section">
+                                <div class="ability-title">Ability 2</div>
+                                <div class="ability-content" id="compare-abi22"></div>
+                            </div>
+                            <div class="ability-section">
+                                <div class="ability-title support-ability-title">Support Ability</div>
+                                <div class="ability-content" id="compare-spAbi2"></div>
+                            </div>
+                            <div id="compare-awkn2">
+                                <!-- Awakening abilities for unit 2 -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button id="compare-btn" type="button" class="btn btn-primary">Compare</button>
+            </div>
+        </div>
+    </div>
+</div>
+

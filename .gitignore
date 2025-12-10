@@ -1,0 +1,96 @@
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+# package-lock.json nên được commit để đảm bảo consistency
+
+# Environment variables (chứa API keys - KHÔNG commit)
+.env
+.env.local
+.env.*.local
+.env.production
+.env.development
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.classpath
+.project
+.settings/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+
+# Runtime data
+pids/
+*.pid
+*.seed
+*.pid.lock
+
+# Build output
+dist/
+build/
+
+# ============================================
+# DEPLOYMENT - Files không cần thiết cho hosting
+# ============================================
+
+# Ảnh đã được lưu trên Cloudinary - không cần upload
+public/assets/ssr/
+public/assets/sr/
+public/assets/equipment/
+
+# Giữ lại elements (ảnh nhỏ, cần thiết cho UI)
+# public/assets/elements/
+
+# Data đã được lưu trên MongoDB - không cần upload
+data/cache/*.json
+data/cache/*.html
+data/users.json
+data/admin.json
+public/cache/*.json
+
+# Scripts chỉ chạy ở local (scrapers, translators)
+scrapers/
+scripts/upload-to-cloudinary.js
+scripts/upload-equipment-to-cloudinary.js
+scripts/migrate-to-mongodb.js
+scripts/import-data-to-mongodb.js
+
+# Giữ lại README trong scripts nếu cần
+# scripts/README-upload-cloudinary.md
+
+# Documentation files (không cần cho production)
+*.md
+!README.md
+!DEPLOYMENT.md
+!DEPLOYMENT_CHECKLIST.md
+
+# HTML cache files từ scrapers
+equipment_list.html
+unit_list.html
+
+# Setup scripts chỉ chạy local
+setup-assets.js
+
+# Backup files
+*.bak
+*.backup
+
+# PM2
+.pm2/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+

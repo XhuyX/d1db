@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nhân vật của tôi - Deep One</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/css/styles.css" rel="stylesheet">
+    <style>
+        .user-info {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .add-unit-checkbox {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .unit-checkbox-item {
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+        }
+        .unit-checkbox-item:hover {
+            background-color: #f8f9fa;
+        }
+        .unit-checkbox-item img {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 5px;
+            margin-right: 10px;
+        }
+        .unit-checkbox-item .unit-info {
+            flex: 1;
+        }
+        .fallback-image-small {
+            width: 50px;
+            height: 50px;
+            border-radius: 5px;
+            margin-right: 10px;
+            background: #6c757d;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="dreamy-background"></div>
+
+    <div class="container py-5">
+        <% 
+        // Extract unique base names and CVs for filter
+        const baseNames = new Set();
+        const cvs = new Set();
+        if (allUnitsList) {
+            allUnitsList.forEach(unit => {
+                baseNames.add(unit.name.split('［')[0]);
+                cvs.add(unit.cv);
+            });
+        }
+        const baseNamesArray = Array.from(baseNames).sort();
+        const cvsArray = Array.from(cvs).sort();
+        %>
+
+        <div class="user-info">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h5>Xin chào, <strong><%= currentUser.username %></strong>!</h5>
+                    <p class="mb-0">
+                        Bạn có <strong><%= typeof totalOwnedCount !== 'undefined' ? totalOwnedCount : myUnitsList.length %></strong> nhân vật
+                        <% if (typeof filteredOwnedCount !== 'undefined' && typeof totalOwnedCount !== 'undefined' && filteredOwnedCount !== totalOwnedCount) { %>
+                            <span class="text-muted"> (đang hiển thị <%= filteredOwnedCount %> kết quả theo bộ lọc)</span>
+                        <% } %>
+                    </p>
+                </div>
+                <div>
+                    <a href="/characters" class="btn btn-outline-primary me-2">Tất cả nhân vật</a>
+                    <a href="/deck" class="btn btn-outline-info me-2"> Deck Builder</a>
+                    <a href="/unowned-units" class="btn btn-outline-info me-2">Nhân vật chưa có</a>
+                    <% if (currentUser.isAdmin) { %>
+                        <a href="/admin" class="btn btn-outline-warning me-2"> Admin</a>
+                    <% } %>
+                    <a href="/logout" class="btn btn-outline-danger">Đăng xuất</a>
+                </div>
+            </div>
+        </div>
+
+        <h1 class="text-center mb-4 display-4">Nhân Vật Của Tôi</h1>
+
+        <script>
+            const baseNames = <%- JSON.stringify(baseNamesArray) %>;
+            const cvs = <%- JSON.stringify(cvsArray) %>;
+        </script>
+        <%- include('filter', { baseNames: baseNamesArray, cvs: cvsArray }) %>
+
+        <div class="text-center mb-4">
+            <button class="btn btn-success btn-lg" data-bs-toggle="modal" data-bs-target="#addUnitsModal">
+ Thêm nhân vật
+            </button>
+        </div>
+
+        <% if (typeof totalItems !== 'undefined' && totalItems === 0) { %>
+            <div class="alert alert-info text-center" role="alert">
+                <% if (typeof filterParams !== 'undefined' && (filterParams.name || filterParams.attr !== 'all' || filterParams.rarity !== 'all' || filterParams.cv)) { %>
+                    Không tìm thấy nhân vật phù hợp với bộ lọc.
+                <% } else { %>
+                    Bạn chưa có nhân vật nào. Hãy nhấn nút "Thêm nhân vật" để bắt đầu!
+                <% } %>
+            </div>
+        <% } else { %>
+            <div id="unit-list-container" class="d-flex flex-wrap g-4" style="gap: 1rem;">
+                <% myUnitsList.forEach((unit, index) => { %>
+                    <div class="unit-item"
+                         data-name="<%= unit.name.split('［')[0] %>"
+                         data-rarity="<%= unit.isSsr ? 'SSR' : 'SR' %>"
+                         data-attribute="<%= unit.attribute %>"
+                         data-cv="<%= unit.cv %>"
+                         data-hp="<%= unit.maxHp %>"
+                         data-atk="<%= unit.maxAtk %>"
+                         data-def="<%= unit.maxDef %>">
+                        <div class="card h-100 unit-card" data-unit-index="<%= index %>" data-unit-name="<%= unit.name %>">
+                            <img src="<%= getUnitImageUrl(unit) %>" 
+                                 class="card-img-top" 
+                                 alt="<%= unit.name %>"
+                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="fallback-image" style="display: none; margin: 15px auto;">
+                                <span><%= unit.name.substring(0, 2) %></span>
+                            </div>
+                            <div class="card-body text-center">
+                                <h5 class="card-title" style="font-size: 0.9rem; margin-bottom: 0.5rem;"><%= unit.name %></h5>
+                                <p class="card-text text-muted" style="font-size: 0.8rem; margin-bottom: 0.5rem;">CV: <%= unit.cv %></p>
+                                <div class="d-flex align-items-center justify-content-center gap-2 mb-2">
+                                    <span class="badge <%= unit.isSsr ? 'bg-warning text-dark' : 'bg-secondary' %>">
+                                        <%= unit.isSsr ? 'SSR' : 'SR' %>
+                                    </span>
+                                    <img src="/assets/elements/<%= unit.attribute.toLowerCase() %>.png" 
+                                         alt="<%= unit.attribute %>" 
+                                         style="width: 24px; height: 24px; object-fit: contain;">
+                                </div>
+                            </div>
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item d-flex justify-content-around" style="font-size: 0.8rem; padding: 0.5rem;">
+                                    <span> HP: <%= unit.maxHp %></span>
+                                    <span> ATK: <%= unit.maxAtk %></span>
+                                    <span> DEF: <%= unit.maxDef %></span>
+                                </li>
+                            </ul>
+                            <div class="card-footer text-center" style="padding: 0.5rem;">
+                                <form method="post" action="/my-units" style="display: inline;" id="delete-form-<%= index %>">
+                                    <input type="hidden" name="action" value="remove">
+                                    <input type="hidden" name="unitName" value="<%= unit.name %>">
+                                    <button type="button"
+                                            class="btn btn-danger btn-sm btn-delete-unit"
+                                            data-unit-name="<%= unit.name %>"
+                                            data-form-id="delete-form-<%= index %>">
+                                        Xóa
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                <% }); %>
+            </div>
+
+            <!-- Pagination -->
+            <% if (typeof totalPages !== 'undefined' && totalPages > 1) { %>
+                <div class="d-flex justify-content-center align-items-center mt-4 mb-4" id="pagination-container">
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination mb-0" id="pagination">
+                            <% 
+                            const pageNum = typeof currentPage !== 'undefined' ? currentPage : 1;
+                            const filters = typeof filterParams !== 'undefined' ? filterParams : {};
+                            const buildQueryString = (page) => {
+                                const params = new URLSearchParams();
+                                if (filters.name) params.set('name', filters.name);
+                                if (filters.attr && filters.attr !== 'all') params.set('attr', filters.attr);
+                                if (filters.rarity && filters.rarity !== 'all') params.set('rarity', filters.rarity);
+                                if (filters.cv) params.set('cv', filters.cv);
+                                if (page > 1) params.set('page', page);
+                                return params.toString() ? '?' + params.toString() : '';
+                            };
+                            %>
+                            
+                            <!-- First page -->
+                            <% if (pageNum > 1) { %>
+                                <li class="page-item"><a class="page-link" href="<%= buildQueryString(1) %>">1</a></li>
+                            <% } else { %>
+                                <li class="page-item active"><span class="page-link">1</span></li>
+                            <% } %>
+                            
+                            <!-- Ellipsis before current page -->
+                            <% if (pageNum > 3) { %>
+                                <li class="page-item disabled"><span class="page-link">...</span></li>
+                            <% } %>
+                            
+                            <!-- Previous page -->
+                            <% if (pageNum > 2) { %>
+                                <li class="page-item"><a class="page-link" href="<%= buildQueryString(pageNum - 1) %>"><%= pageNum - 1 %></a></li>
+                            <% } %>
+                            
+                            <!-- Current page (if not first or last) -->
+                            <% if (pageNum > 1 && pageNum < totalPages) { %>
+                                <li class="page-item active"><span class="page-link"><%= pageNum %></span></li>
+                            <% } %>
+                            
+                            <!-- Next page -->
+                            <% if (pageNum < totalPages - 1) { %>
+                                <li class="page-item"><a class="page-link" href="<%= buildQueryString(pageNum + 1) %>"><%= pageNum + 1 %></a></li>
+                            <% } %>
+                            
+                            <!-- Ellipsis after current page -->
+                            <% if (pageNum < totalPages - 2) { %>
+                                <li class="page-item disabled"><span class="page-link">...</span></li>
+                            <% } %>
+                            
+                            <!-- Last page -->
+                            <% if (pageNum < totalPages) { %>
+                                <li class="page-item"><a class="page-link" href="<%= buildQueryString(totalPages) %>"><%= totalPages %></a></li>
+                            <% } else if (totalPages > 1) { %>
+                                <li class="page-item active"><span class="page-link"><%= totalPages %></span></li>
+                            <% } %>
+                        </ul>
+                    </nav>
+                    <div class="ms-3 d-flex align-items-center gap-2">
+                        <label for="page-input" class="mb-0">Đến trang:</label>
+                        <input type="number" id="page-input" class="form-control" style="width: 80px;" min="1" max="<%= totalPages %>" value="<%= pageNum %>">
+                        <button class="btn btn-primary btn-sm" id="go-to-page-btn">Đi</button>
+                    </div>
+                </div>
+            <% } %>
+        <% } %>
+    </div>
+
+    <!-- Modal xác nhận xóa nhân vật -->
+    <div class="modal fade" id="deleteUnitModal" tabindex="-1" aria-labelledby="deleteUnitModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="deleteUnitModalLabel">Xác nhận xóa</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    Bạn có chắc muốn xóa <strong id="delete-unit-name"></strong> khỏi danh sách không?
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-danger" id="confirmDeleteUnitBtn">Xóa</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal thêm nhiều nhân vật -->
+    <div class="modal fade" id="addUnitsModal" tabindex="-1" aria-labelledby="addUnitsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addUnitsModalLabel">Chọn nhân vật để thêm</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form method="post" action="/my-units" id="addUnitsForm">
+                    <input type="hidden" name="action" value="addMultiple">
+                    <div class="modal-body">
+                        <!-- Filter Controls -->
+                        <div class="row g-2 mb-3">
+                            <!-- Search -->
+                            <div class="col-md-6">
+                                <input type="text" class="form-control" id="searchUnit" 
+                                       placeholder="Tìm kiếm nhân vật...">
+                            </div>
+                            
+                            <!-- Rarity Filter -->
+                            <div class="col-md-3">
+                                <select class="form-select" id="filterRarity">
+                                    <option value="all">Tất cả độ hiếm</option>
+                                    <option value="SSR">SSR</option>
+                                    <option value="SR">SR</option>
+                                </select>
+                            </div>
+                            
+                            <!-- Attribute Filter -->
+                            <div class="col-md-3">
+                                <select class="form-select" id="filterAttribute">
+                                    <option value="all">Tất cả thuộc tính</option>
+                                    <option value="Fire">Fire</option>
+                                    <option value="Water">Water</option>
+                                    <option value="Thunder">Thunder</option>
+                                    <option value="Wind">Wind</option>
+                                    <option value="Light">Light</option>
+                                    <option value="Dark">Dark</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <!-- Unit List -->
+                        <div class="add-unit-checkbox" id="unitCheckboxList" style="max-height: 500px; overflow-y: auto;">
+                            <% 
+                            // Filter out units that are already owned
+                            const unownedUnitsForModal = allUnitsList.filter(unit => {
+                                return !allOwnedUnits.some(myUnit => myUnit.name === unit.name); 
+                            });
+                            
+                            unownedUnitsForModal.forEach(unit => { 
+                                const unitHash = unit.name.split('').reduce((hash, char) => ((hash << 5) - hash) + char.charCodeAt(0), 0);
+                                const rarityValue = unit.isSsr ? 'SSR' : 'SR';
+                            %>
+                                <div class="unit-checkbox-item" 
+                                     data-unit-name="<%= unit.name %>"
+                                     data-unit-rarity="<%= rarityValue %>"
+                                     data-unit-attribute="<%= unit.attribute %>"
+                                     style="padding: 10px; border-bottom: 1px solid #eee;">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" 
+                                               name="unitNames[]" value="<%= unit.name %>" 
+                                               id="unit-<%= unitHash %>"
+                                               style="width: 20px; height: 20px; margin-top: 15px;">
+                                        <label class="form-check-label d-flex align-items-center w-100" 
+                                               for="unit-<%= unitHash %>"
+                                               style="cursor: pointer; margin-left: 10px;">
+                                            <!-- Unit Image -->
+                                            <div class="position-relative" style="flex-shrink: 0;">
+                                                <img src="<%= getUnitImageUrl(unit) %>" 
+                                                     class="unit-checkbox-img"
+                                                     alt="<%= unit.name %>"
+                                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                                                     style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px; margin-right: 12px; border: 2px solid #dee2e6;">
+                                                <div class="fallback-image-small" style="display: none; width: 60px; height: 60px; border-radius: 8px; margin-right: 12px; background: #6c757d; color: white; align-items: center; justify-content: center; font-weight: bold;">
+                                                    <span><%= unit.name.substring(0, 2) %></span>
+                                                </div>
+                                            </div>
+                                            <!-- Unit Info -->
+                                            <div class="unit-info" style="flex: 1;">
+                                                <div style="margin-bottom: 4px;">
+                                                    <strong style="font-size: 0.95rem;"><%= unit.name %></strong>
+                                                </div>
+                                                <div style="margin-bottom: 4px;" class="d-flex align-items-center gap-2">
+                                                    <span class="badge <%= unit.isSsr ? 'bg-warning text-dark' : 'bg-secondary' %>" style="font-size: 0.75rem;">
+                                                        <%= unit.isSsr ? 'SSR' : 'SR' %>
+                                                    </span>
+                                                    <img src="/assets/elements/<%= unit.attribute.toLowerCase() %>.png" 
+                                                         alt="<%= unit.attribute %>" 
+                                                         style="width: 20px; height: 20px; object-fit: contain;">
+                                                </div>
+                                                <div class="text-muted" style="font-size: 0.85rem;">
+                                                    <span style="margin-right: 8px;">CV: <%= unit.cv %></span>
+                                                    <span style="margin-right: 8px;"><%= unit.maxHp %></span>
+                                                    <span style="margin-right: 8px;"><%= unit.maxAtk %></span>
+                                                    <span><%= unit.maxDef %></span>
+                                                </div>
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+                            <% }); %>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                        <button type="submit" class="btn btn-primary" id="submitAddUnits">Thêm nhân vật đã chọn</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <%- include('unit-detail') %>
+
+<script>
+    const allUnits = <%- myUnitsListJson %>;
+    const contextPath = '';
+    const addedUnitsData = <%- addedUnits %>;
+    const removedUnitsData = <%- removedUnits || '[]' %>;
+
+    // // Search functionality for modal
+    // document.getElementById('searchUnit')?.addEventListener('input', function(e) {
+    //     const searchTerm = e.target.value.toLowerCase();
+    //     const items = document.querySelectorAll('.unit-checkbox-item');
+        
+    //     items.forEach(item => {
+    //         const unitName = item.dataset.unitName.toLowerCase();
+    //         if (unitName.includes(searchTerm)) {
+    //             item.style.display = 'flex';
+    //         } else {
+    //             item.style.display = 'none';
+    //         }
+    //     });
+    // });
+
+    // Handle form submission
+    document.getElementById('addUnitsForm')?.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        // Get all checked checkboxes
+        const checkboxes = document.querySelectorAll('input[name="unitNames[]"]:checked:not(:disabled)');
+        
+        if (checkboxes.length === 0) {
+            alert('Vui lòng chọn ít nhất một nhân vật!');
+            return;
+        }
+        
+        console.log('Submitting form with', checkboxes.length, 'units');
+        
+        // Submit the form normally
+        this.submit();
+    });
+
+</script>
+
+    <script>
+        let deleteUnitModalInstance = null;
+        let deleteTargetForm = null;
+        
+        // Server-side pagination - Go to page function
+        function goToPage(page) {
+            const url = new URL(window.location.href);
+            const params = new URLSearchParams(url.search);
+            
+            if (page > 1) {
+                params.set('page', page);
+            } else {
+                params.delete('page');
+            }
+            
+            window.location.href = url.pathname + (params.toString() ? '?' + params.toString() : '');
+        }
+        
+        // Go to page button
+        document.addEventListener('DOMContentLoaded', function() {
+            const goToPageBtn = document.getElementById('go-to-page-btn');
+            const pageInput = document.getElementById('page-input');
+            
+            if (goToPageBtn && pageInput) {
+                goToPageBtn.addEventListener('click', function() {
+                    const page = parseInt(pageInput.value);
+                    const maxPage = parseInt(pageInput.max) || 1;
+                    if (page && page > 0 && page <= maxPage) {
+                        goToPage(page);
+                    }
+                });
+                
+                pageInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        const page = parseInt(this.value);
+                        const maxPage = parseInt(this.max) || 1;
+                        if (page && page > 0 && page <= maxPage) {
+                            goToPage(page);
+                        }
+                    }
+                });
+            }
+
+            const deleteModalEl = document.getElementById('deleteUnitModal');
+            if (deleteModalEl) {
+                deleteUnitModalInstance = new bootstrap.Modal(deleteModalEl);
+            }
+
+            document.querySelectorAll('.btn-delete-unit').forEach(btn => {
+                btn.addEventListener('click', function(event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+
+                    const unitName = this.dataset.unitName;
+                    const formId = this.dataset.formId;
+                    const targetForm = document.getElementById(formId);
+
+                    if (!targetForm || !deleteUnitModalInstance) {
+                        return;
+                    }
+
+                    deleteTargetForm = targetForm;
+                    const labelSpan = document.getElementById('delete-unit-name');
+                    if (labelSpan) {
+                        labelSpan.textContent = unitName;
+                    }
+                    deleteUnitModalInstance.show();
+                });
+            });
+
+            const confirmDeleteBtn = document.getElementById('confirmDeleteUnitBtn');
+            if (confirmDeleteBtn) {
+                confirmDeleteBtn.addEventListener('click', function() {
+                    if (deleteTargetForm) {
+                        deleteTargetForm.submit();
+                        deleteTargetForm = null;
+                        deleteUnitModalInstance?.hide();
+                    }
+                });
+            }
+
+            deleteModalEl?.addEventListener('hidden.bs.modal', () => {
+                deleteTargetForm = null;
+            });
+        });
+    </script>
+    <script src="/js/filter-controller.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <%- include('toast-notifications') %>
+    <script src="/js/modal-filter.js"></script>
+</body>
+</html>
+

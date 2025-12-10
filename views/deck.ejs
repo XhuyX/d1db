@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deck Builder - Deep One</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/css/styles.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/deck.css">
+</head>
+<body>
+    <div class="dreamy-background"></div>
+
+    <div class="container py-5">
+        <div class="text-center mb-4">
+            <a href="/characters" class="btn btn-outline-primary me-2">Tất cả nhân vật</a>
+            <a href="/my-units" class="btn btn-outline-info me-2">Nhân vật của tôi</a>
+            <a href="/equipments" class="btn btn-outline-success me-2">Trang bị</a>
+            <% if (currentUser.isAdmin) { %>
+                <a href="/admin" class="btn btn-outline-warning me-2"> Admin</a>
+            <% } %>
+            <a href="/logout" class="btn btn-outline-danger">Đăng xuất</a>
+        </div>
+
+        <h1 class="text-center mb-4 display-4">Deck Builder</h1>
+
+        <div class="deck-container">
+            <div class="deck-row">
+                <% for (let i = 0; i < 5; i++) { %>
+                    <div class="deck-slot" id="slot-<%= i %>">
+                        <!-- Main Unit Display -->
+                        <div class="unit-display-mode main-unit-slot" onclick="selectUnit(<%= i %>, 'main')">
+                            <% if (mainUnits[i]) { %>
+                                <div class="unit-label">MAIN</div>
+                                <div class="attribute-icon <%= mainUnits[i].attribute %>">
+                                    <img src="/assets/elements/<%= mainUnits[i].attribute.toLowerCase() %>.png" 
+                                         alt="<%= mainUnits[i].attribute %>" 
+                                         style="width: 20px; height: 20px; object-fit: contain;">
+                                </div>
+                                <button class="info-btn" onclick="event.stopPropagation(); showUnitDetail(<%= i %>, 'main')">i</button>
+                                <img src="<%= getUnitImageUrl(mainUnits[i]) %>" 
+                                     alt="<%= mainUnits[i].name %>" 
+                                     class="unit-image"
+                                     onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100\' height=\'100\'%3E%3Crect width=\'100\' height=\'100\' fill=\'%23ccc\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' text-anchor=\'middle\' dy=\'.3em\' fill=\'%23999\'%3ENo Image%3C/text%3E%3C/svg%3E'">
+                                <div class="main-unit-stats">
+                                    <% if (slotStats[i]) { %>
+                                        <div><span>HP</span><span><%= slotStats[i].finalHp %></span></div>
+                                        <div><span>ATK</span><span><%= slotStats[i].finalAtk %></span></div>
+                                        <div><span>DEF</span><span><%= slotStats[i].finalDef %></span></div>
+                                    <% } else { %>
+                                        <div><span>HP</span><span><%= mainUnits[i].maxHp %></span></div>
+                                        <div><span>ATK</span><span><%= mainUnits[i].maxAtk %></span></div>
+                                        <div><span>DEF</span><span><%= mainUnits[i].maxDef %></span></div>
+                                    <% } %>
+                                </div>
+                            <% } else { %>
+                                <div class="add-btn" onclick="selectUnit(<%= i %>, 'main')">+</div>
+                            <% } %>
+                        </div>
+
+                        <!-- Main Unit Equipment Grid (Toggle Mode) -->
+                        <div class="equipment-display-mode main-equipment">
+                            <div class="equipment-grid">
+                                <% for (let j = 0; j < 4; j++) { %>
+                                    <div class="equipment-slot" onclick="selectEquipment(<%= i %>, <%= j %>, 'main')">
+                                        <% 
+                                        const mainEquip = deck.mainEquipment && deck.mainEquipment[i] && deck.mainEquipment[i][j];
+                                        const equipObj = mainEquip ? allEquipment.find(e => e.name === mainEquip) : null;
+                                        %>
+                                        <% if (equipObj) { %>
+                                            <img src="<%= getEquipmentImageUrl(equipObj) %>" 
+                                                 alt="<%= equipObj.englishName || equipObj.name %>"
+                                                 class="equipment-image"
+                                                 onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'50\' height=\'50\'%3E%3Crect width=\'50\' height=\'50\' fill=\'%23ccc\'/%3E%3C/svg%3E'">
+                                            <div class="equipment-stats">
+                                                <div><span>HP</span><span><%= equipObj.hp || 0 %></span></div>
+                                                <div><span>ATK</span><span><%= equipObj.atk || 0 %></span></div>
+                                                <div><span>DEF</span><span><%= equipObj.def || 0 %></span></div>
+                                            </div>
+                                        <% } else { %>
+                                            <div class="add-equip-btn">+</div>
+                                        <% } %>
+                                    </div>
+                                <% } %>
+                            </div>
+                        </div>
+
+                        <!-- Equipment Toggle Button for Main -->
+                        <button style="margin-top: -15px; margin-bottom: 10px; width: 50%;" class="btn btn-sm btn-outline-primary equipment-toggle-btn" id="toggle-main-<%= i %>" onclick="toggleEquipmentDisplay(<%= i %>, 'main')">
+                            Trang bị
+                        </button>
+
+                        <!-- Support Unit -->
+                        <div class="support-unit-slot" onclick="selectUnit(<%= i %>, 'support')">
+                            <% if (supportUnits[i]) { %>
+                                <div class="unit-label">SUPPORT</div>
+                                <div class="attribute-icon <%= supportUnits[i].attribute %>">
+                                    <img src="/assets/elements/<%= supportUnits[i].attribute.toLowerCase() %>.png" 
+                                         alt="<%= supportUnits[i].attribute %>" 
+                                         style="width: 20px; height: 20px; object-fit: contain;">
+                                </div>
+                                <button style="margin-bottom: -40px;" class="info-btn" onclick="event.stopPropagation(); showUnitDetail(<%= i %>, 'support')">i</button>
+                                <img src="<%= getUnitImageUrl(supportUnits[i]) %>" 
+                                     alt="<%= supportUnits[i].name %>" 
+                                     class="unit-image"
+                                     onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100\' height=\'100\'%3E%3Crect width=\'100\' height=\'100\' fill=\'%23ccc\'/%3E%3C/svg%3E'">
+                            <% } else { %>
+                                <div class="add-btn" style="font-size: 1.5rem;" onclick="selectUnit(<%= i %>, 'support')">+</div>
+                            <% } %>
+                        </div>
+
+                        <!-- Equipment Grid for Support Unit (Toggle Mode) -->
+                        <div class="equipment-display-mode support-equipment">
+                            <div class="equipment-grid">
+                                <% for (let j = 0; j < 4; j++) { %>
+                                    <div class="equipment-slot" onclick="selectEquipment(<%= i %>, <%= j %>, 'support')">
+                                        <% 
+                                        const supportEquip = deck.supportEquipment && deck.supportEquipment[i] && deck.supportEquipment[i][j];
+                                        const equipObj = supportEquip ? allEquipment.find(e => e.name === supportEquip) : null;
+                                        %>
+                                        <% if (equipObj) { %>
+                                            <img src="<%= getEquipmentImageUrl(equipObj) %>" 
+                                                 alt="<%= equipObj.englishName || equipObj.name %>"
+                                                 class="equipment-image"
+                                                 onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'50\' height=\'50\'%3E%3Crect width=\'50\' height=\'50\' fill=\'%23ccc\'/%3E%3C/svg%3E'">
+                                            <div class="equipment-stats">
+                                                <div><span>HP</span><span><%= equipObj.hp || 0 %></span></div>
+                                                <div><span>ATK</span><span><%= equipObj.atk || 0 %></span></div>
+                                                <div><span>DEF</span><span><%= equipObj.def || 0 %></span></div>
+                                            </div>
+                                        <% } else { %>
+                                            <div class="add-equip-btn">+</div>
+                                        <% } %>
+                                    </div>
+                                <% } %>
+                            </div>
+                        </div>
+
+                        <!-- Equipment Toggle Button for Support -->
+                        <% if (supportUnits[i]) { %>
+                            <div class="button-group">
+                                <button class="btn btn-sm btn-outline-primary equipment-toggle-btn" id="toggle-support-<%= i %>" onclick="toggleEquipmentDisplay(<%= i %>, 'support')">
+                                    Trang bị
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger remove-support-btn" onclick="removeSupportUnit(<%= i %>)">
+                                    Gỡ Support Unit
+                                </button>
+                            </div>
+                        <% } %>
+
+                        <!-- Memoria Button (placeholder) -->
+                        <button class="btn btn-outline-secondary memoria-btn" disabled>
+                            Memoria (Coming Soon)
+                        </button>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+
+        <!-- Buff/Debuff Section -->
+        <div class="buff-section">
+            <h3>Hiệu ứng</h3>
+            <div class="d-flex gap-3 justify-content-center">
+                <button type="button" class="btn btn-primary btn-lg" onclick="showBuffsModal()">
+                    <i class="fas fa-arrow-up me-2"></i>Xem Buffs
+                </button>
+                <button type="button" class="btn btn-danger btn-lg" onclick="showDebuffsModal()">
+                    <i class="fas fa-arrow-down me-2"></i>Xem Debuffs
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- Unit Advanced Filter Modal -->
+    <div class="modal fade" id="unitAdvanceFilterModal" tabindex="-1" aria-labelledby="unitAdvanceFilterModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="unitAdvanceFilterModalLabel">Bộ lọc nâng cao</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <h6 class="border-bottom pb-2">Buff Effects (Self/Allies)</h6>
+                            <div class="row">
+                                <div class="col-6">
+                                    <div class="form-check">
+                                        <input class="form-check-input unit-advance-check" type="checkbox" value="ATK up" id="deck-atk-up">
+                                        <label class="form-check-label" for="deck-atk-up">ATK up</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input unit-advance-check" type="checkbox" value="DEF up" id="deck-def-up">
+                                        <label class="form-check-label" for="deck-def-up">DEF up</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input unit-advance-check" type="checkbox" value="HP up" id="deck-hp-up">
+                                        <label class="form-check-label" for="deck-hp-up">HP up</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input unit-advance-check" type="checkbox" value="Skill Power up" id="deck-skill-power-up">
+                                        <label class="form-check-label" for="deck-skill-power-up">Skill Power up</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input unit-advance-check" type="checkbox" value="Critical Rate up" id="deck-critical-rate-up">
+                                        <label class="form-check-label" for="deck-critical-rate-up">Critical Rate up</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input unit-advance-check" type="checkbox" value="Skill Gauge charge" id="deck-skill-gauge-charge">
+                                        <label class="form-check-label" for="deck-skill-gauge-charge">Skill Gauge charge</label>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="form-check">
+                                        <input class="form-check-input unit-advance-check" type="checkbox" value="Damage cut" id="deck-damage-cut">
+                                        <label class="form-check-label" for="deck-damage-cut">Damage cut</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input unit-advance-check" type="checkbox" value="Status Ailment Resistance up" id="deck-ailment-resistance-up">
+                                        <label class="form-check-label" for="deck-ailment-resistance-up">Status Ailment Resistance up</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input unit-advance-check" type="checkbox" value="Heal" id="deck-heal">
+                                        <label class="form-check-label" for="deck-heal">Heal</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input unit-advance-check" type="checkbox" value="Barrier" id="deck-barrier">
+                                        <label class="form-check-label" for="deck-barrier">Barrier</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input unit-advance-check" type="checkbox" value="Cooperative Attack" id="deck-cooperative-attack">
+                                        <label class="form-check-label" for="deck-cooperative-attack">Cooperative Attack</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input unit-advance-check" type="checkbox" value="Status Ailment Infliction Rate up" id="deck-ailment-infliction-up">
+                                        <label class="form-check-label" for="deck-ailment-infliction-up">Status Ailment Infliction Rate up</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <h6 class="border-bottom pb-2">Debuff Effects (Enemies)</h6>
+                            <div class="row">
+                                <div class="col-6">
+                                    <div class="form-check">
+                                        <input class="form-check-input unit-advance-check" type="checkbox" value="ATK down" id="deck-atk-down">
+                                        <label class="form-check-label" for="deck-atk-down">ATK down</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input unit-advance-check" type="checkbox" value="DEF down" id="deck-def-down">
+                                        <label class="form-check-label" for="deck-def-down">DEF down</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input unit-advance-check" type="checkbox" value="Skill Power down" id="deck-skill-power-down">
+                                        <label class="form-check-label" for="deck-skill-power-down">Skill Power down</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input unit-advance-check" type="checkbox" value="Critical Rate down" id="deck-critical-rate-down">
+                                        <label class="form-check-label" for="deck-critical-rate-down">Critical Rate down</label>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="form-check">
+                                        <input class="form-check-input unit-advance-check" type="checkbox" value="Skill Gauge down" id="deck-skill-gauge-down">
+                                        <label class="form-check-label" for="deck-skill-gauge-down">Skill Gauge down</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input unit-advance-check" type="checkbox" value="Accuracy DOWN" id="deck-accuracy-down">
+                                        <label class="form-check-label" for="deck-accuracy-down">Accuracy DOWN</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input unit-advance-check" type="checkbox" value="Status Ailment" id="deck-status-ailment">
+                                        <label class="form-check-label" for="deck-status-ailment">Status Ailment</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input unit-advance-check" type="checkbox" value="Status Ailment Resistance DOWN" id="deck-ailment-resistance-down">
+                                        <label class="form-check-label" for="deck-ailment-resistance-down">Ailment Resistance DOWN</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <h6 class="border-bottom pb-2">Activation & Mechanics</h6>
+                            <div class="row">
+                                <div class="col-6">
+                                    <div class="form-check">
+                                        <input class="form-check-input unit-advance-check" type="checkbox" value="HP-based" id="deck-hp-based">
+                                        <label class="form-check-label" for="deck-hp-based">HP-based</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input unit-advance-check" type="checkbox" value="When ally is KO'd" id="deck-ally-ko">
+                                        <label class="form-check-label" for="deck-ally-ko">When ally is KO'd</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input unit-advance-check" type="checkbox" value="On Attack" id="deck-on-attack">
+                                        <label class="form-check-label" for="deck-on-attack">On Attack</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input unit-advance-check" type="checkbox" value="On Being Hit" id="deck-on-being-hit">
+                                        <label class="form-check-label" for="deck-on-being-hit">On Being Hit</label>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="form-check">
+                                        <input class="form-check-input unit-advance-check" type="checkbox" value="Start of Battle" id="deck-start-battle">
+                                        <label class="form-check-label" for="deck-start-battle">Start of Battle</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input unit-advance-check" type="checkbox" value="Start of Turn" id="deck-start-turn">
+                                        <label class="form-check-label" for="deck-start-turn">Start of Turn</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input unit-advance-check" type="checkbox" value="End of Turn" id="deck-end-turn">
+                                        <label class="form-check-label" for="deck-end-turn">End of Turn</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input unit-advance-check" type="checkbox" value="When Skill Gauge is MAX" id="deck-skill-gauge-max">
+                                        <label class="form-check-label" for="deck-skill-gauge-max">When Skill Gauge is MAX</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <h6 class="border-bottom pb-2">Scope & Synergy</h6>
+                            <div class="row">
+                                <div class="col-6">
+                                    <div class="form-check">
+                                        <input class="form-check-input unit-advance-check" type="checkbox" value="Single Enemy" id="deck-single-enemy">
+                                        <label class="form-check-label" for="deck-single-enemy">Single Enemy</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input unit-advance-check" type="checkbox" value="Multiple Enemies" id="deck-multiple-enemies">
+                                        <label class="form-check-label" for="deck-multiple-enemies">Multiple Enemies</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input unit-advance-check" type="checkbox" value="All Enemies" id="deck-all-enemies">
+                                        <label class="form-check-label" for="deck-all-enemies">All Enemies</label>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="form-check">
+                                        <input class="form-check-input unit-advance-check" type="checkbox" value="Self" id="deck-self">
+                                        <label class="form-check-label" for="deck-self">Self</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input unit-advance-check" type="checkbox" value="All Allies" id="deck-all-allies">
+                                        <label class="form-check-label" for="deck-all-allies">All Allies</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input unit-advance-check" type="checkbox" value="Allies of same Attribute" id="deck-same-attribute">
+                                        <label class="form-check-label" for="deck-same-attribute">Allies of same Attribute</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input unit-advance-check" type="checkbox" value="Specific Character Synergy" id="deck-specific-synergy">
+                                        <label class="form-check-label" for="deck-specific-synergy">Specific Character Synergy</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                    <button id="unitApplyAdvancedFilter" type="button" class="btn btn-primary">Áp dụng</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Unit Selection Modal -->
+    <div class="modal fade" id="unitSelectionModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Chọn nhân vật</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- Collapsible Filter Section -->
+                    <div class="mb-3">
+                        <button class="btn btn-outline-primary btn-sm w-100" type="button" data-bs-toggle="collapse" data-bs-target="#unitFilterCollapse" aria-expanded="false" aria-controls="unitFilterCollapse">
+                            <i class="fas fa-filter me-2"></i>Bộ lọc <i class="fas fa-chevron-down ms-2"></i>
+                        </button>
+                        <div class="collapse" id="unitFilterCollapse">
+                            <div class="card card-body mt-2">
+                                <div class="row g-3 mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Tìm kiếm</label>
+                                        <input type="text" class="form-control" id="unitSearchInput" placeholder="Nhập tên nhân vật...">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label">Thuộc tính</label>
+                                        <select class="form-select" id="unitAttributeFilter">
+                                            <option value="">Tất cả</option>
+                                            <option value="Fire">Fire</option>
+                                            <option value="Water">Water</option>
+                                            <option value="Wind">Wind</option>
+                                            <option value="Thunder">Thunder</option>
+                                            <option value="Light">Light</option>
+                                            <option value="Dark">Dark</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label">Độ hiếm</label>
+                                        <select class="form-select" id="unitRarityFilter">
+                                            <option value="">Tất cả</option>
+                                            <option value="SSR">SSR</option>
+                                            <option value="SR">SR</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="row g-3 mb-3">
+                                    <div class="col-md-4">
+                                        <label class="form-label">HP tối thiểu</label>
+                                        <input type="number" class="form-control" id="unitMinHp" placeholder="VD: 1000" min="0">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">ATK tối thiểu</label>
+                                        <input type="number" class="form-control" id="unitMinAtk" placeholder="VD: 500" min="0">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">DEF tối thiểu</label>
+                                        <input type="number" class="form-control" id="unitMinDef" placeholder="VD: 300" min="0">
+                                    </div>
+                                </div>
+                                <div class="row g-3 mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Sắp xếp theo</label>
+                                        <select class="form-select" id="unitSortField">
+                                            <option value="">Mặc định (Tên)</option>
+                                            <option value="hp">HP</option>
+                                            <option value="atk">ATK</option>
+                                            <option value="def">DEF</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Thứ tự</label>
+                                        <select class="form-select" id="unitSortOrder">
+                                            <option value="desc">Giảm dần</option>
+                                            <option value="asc">Tăng dần</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                                    <div>
+                                        <button class="btn btn-outline-info btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#unitAdvanceFilterModal">
+                                            Bộ lọc nâng cao
+                                        </button>
+                                        <span class="ms-2 text-muted small" id="unitAdvanceFilterSummary">Chưa áp dụng điều kiện nâng cao</span>
+                                    </div>
+                                    <button class="btn btn-outline-secondary btn-sm" type="button" id="unitResetFiltersBtn">Đặt lại bộ lọc</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="add-unit-checkbox" style="max-height: 400px; overflow-y: auto;">
+                        <div id="unitListContainer">
+                            <!-- Will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-danger" onclick="removeUnit()">Gỡ nhân vật</button>
+                    <button type="button" class="btn btn-primary" onclick="confirmUnitSelection()">Xác nhận</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Equipment Selection Modal -->
+    <div class="modal fade" id="equipmentSelectionModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Chọn trang bị</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" onclick="cancelEquipmentSelection()"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <input type="text" class="form-control" id="equipmentSearchInput" placeholder="Tìm kiếm trang bị...">
+                        </div>
+                        <div class="col-md-6">
+                            <select class="form-select" id="equipmentAttributeFilter">
+                                <option value="">All Attributes</option>
+                                <option value="Fire">Fire</option>
+                                <option value="Water">Water</option>
+                                <option value="Wind">Wind</option>
+                                <option value="Thunder">Thunder</option>
+                                <option value="Light">Light</option>
+                                <option value="Dark">Dark</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Sắp xếp theo</label>
+                            <select class="form-select" id="equipmentSortField">
+                                <option value="">Mặc định (Tên)</option>
+                                <option value="hp">HP</option>
+                                <option value="atk">ATK</option>
+                                <option value="def">DEF</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Thứ tự</label>
+                            <select class="form-select" id="equipmentSortOrder">
+                                <option value="desc">Giảm dần</option>
+                                <option value="asc">Tăng dần</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="max-height: 400px; overflow-y: auto;">
+                        <div class="row" id="equipmentListContainer">
+                            <!-- Will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" onclick="cancelEquipmentSelection()">Hủy</button>
+                    <button type="button" class="btn btn-danger" onclick="removeEquipment()">Gỡ trang bị</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Unit Detail Modal -->
+    <div class="modal fade" id="unitDetailModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content" style="background: white; position: relative;">
+                <!-- Crosshatch Background Pattern -->
+                <div class="modal-pattern-bg"></div>
+                <div class="modal-header" style="position: relative; z-index: 1;">
+                    <h5 class="modal-title">Chi tiết nhân vật</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="unitDetailContent" style="position: relative; z-index: 1; max-height: 70vh; overflow-y: auto;">
+                    <!-- Will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Buffs Modal -->
+    <div class="modal fade" id="buffsModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-arrow-up me-2"></i>Buffs</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>Buffs từng nhân vật:</h5>
+                            <div id="modalIndividualBuffs" style="max-height: 400px; overflow-y: auto;">
+                                <!-- Will be populated by JavaScript -->
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Buffs chung toàn party:</h5>
+                            <div id="modalPartyBuffs" style="max-height: 400px; overflow-y: auto;">
+                                <!-- Will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Debuffs Modal -->
+    <div class="modal fade" id="debuffsModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-arrow-down me-2"></i>Debuffs</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>Debuffs từng nhân vật:</h5>
+                            <div id="modalIndividualDebuffs" style="max-height: 400px; overflow-y: auto;">
+                                <!-- Will be populated by JavaScript -->
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Debuffs chung toàn party:</h5>
+                            <div id="modalPartyDebuffs" style="max-height: 400px; overflow-y: auto;">
+                                <!-- Will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const ownedUnits = <%- ownedUnitsJson %>;
+        const allEquipment = <%- allEquipmentJson %>;
+        const mainUnitsData = <%- JSON.stringify(mainUnits) %>;
+        const supportUnitsData = <%- JSON.stringify(supportUnits) %>;
+        const advancedFilterKeywords = <%- JSON.stringify(advancedFilterKeywords || {}) %>;
+        const unitSearchInput = document.getElementById('unitSearchInput');
+        const unitAttributeFilter = document.getElementById('unitAttributeFilter');
+        const unitRarityFilter = document.getElementById('unitRarityFilter');
+        const unitMinHpInput = document.getElementById('unitMinHp');
+        const unitMinAtkInput = document.getElementById('unitMinAtk');
+        const unitMinDefInput = document.getElementById('unitMinDef');
+        const unitSortFieldSelect = document.getElementById('unitSortField');
+        const unitSortOrderSelect = document.getElementById('unitSortOrder');
+        const unitAdvanceFilterSummary = document.getElementById('unitAdvanceFilterSummary');
+        const unitResetFiltersBtn = document.getElementById('unitResetFiltersBtn');
+        const unitAdvanceFilterModalEl = document.getElementById('unitAdvanceFilterModal');
+        const unitApplyAdvancedFilterBtn = document.getElementById('unitApplyAdvancedFilter');
+        const unitListContainer = document.getElementById('unitListContainer');
+        let currentSlotIndex = -1;
+        let currentUnitType = '';
+        let currentEquipmentSlot = -1;
+        let currentEquipmentIndex = -1;
+        let selectedUnitName = null;
+        let selectedEquipmentName = null;
+        let equipmentModalConfirmed = false;
+        let unitModalData = [];
+        let unitSelectedTags = [];
+        let unitFiltersInitialized = false;
+
+        function buildAbilityText(unit) {
+            return [
+                unit.skill,
+                unit.abi1,
+                unit.abi2,
+                unit.spAbi,
+                unit.awkn1,
+                unit.awkn2,
+                unit.awkn3
+            ]
+            .filter(Boolean)
+            .join(' ')
+            .toLowerCase();
+        }
+
+        function updateAdvancedFilterSummary() {
+            if (!unitAdvanceFilterSummary) return;
+            if (!unitSelectedTags.length) {
+                unitAdvanceFilterSummary.textContent = 'Chưa áp dụng điều kiện nâng cao';
+            } else {
+                unitAdvanceFilterSummary.textContent = `Đang lọc ${unitSelectedTags.length} điều kiện`;
+            }
+        }
+
+        function resetUnitFilters() {
+            if (unitSearchInput) unitSearchInput.value = '';
+            if (unitAttributeFilter) unitAttributeFilter.value = '';
+            if (unitRarityFilter) unitRarityFilter.value = '';
+            if (unitMinHpInput) unitMinHpInput.value = '';
+            if (unitMinAtkInput) unitMinAtkInput.value = '';
+            if (unitMinDefInput) unitMinDefInput.value = '';
+            if (unitSortFieldSelect) unitSortFieldSelect.value = '';
+            if (unitSortOrderSelect) unitSortOrderSelect.value = 'desc';
+            unitSelectedTags = [];
+            selectedUnitName = null;
+            document.querySelectorAll('.unit-advance-check').forEach(cb => cb.checked = false);
+            updateAdvancedFilterSummary();
+        }
+
+        function renderUnitList() {
+            if (!unitListContainer) return;
+            if (!unitModalData || unitModalData.length === 0) {
+                unitListContainer.innerHTML = '<p class="text-muted text-center mb-0">Không còn nhân vật khả dụng.</p>';
+                return;
+            }
+
+            const searchTerm = (unitSearchInput?.value || '').trim().toLowerCase();
+            const attrValue = unitAttributeFilter?.value || '';
+            const rarityValue = unitRarityFilter?.value || '';
+            const minHp = parseInt(unitMinHpInput?.value, 10) || 0;
+            const minAtk = parseInt(unitMinAtkInput?.value, 10) || 0;
+            const minDef = parseInt(unitMinDefInput?.value, 10) || 0;
+            const sortField = unitSortFieldSelect?.value || '';
+            const sortOrder = unitSortOrderSelect?.value || 'desc';
+
+            const filteredUnits = unitModalData.filter(unit => {
+                const nameMatch = !searchTerm || unit.name.toLowerCase().includes(searchTerm);
+                const attrMatch = !attrValue || unit.attribute === attrValue;
+                const rarity = unit.isSsr ? 'SSR' : 'SR';
+                const rarityMatch = !rarityValue || rarity === rarityValue;
+                const hpMatch = (unit.maxHp || 0) >= minHp;
+                const atkMatch = (unit.maxAtk || 0) >= minAtk;
+                const defMatch = (unit.maxDef || 0) >= minDef;
+
+                let tagMatch = true;
+                if (unitSelectedTags.length > 0) {
+                    const abilityText = unit.abilityText || '';
+                    tagMatch = unitSelectedTags.some(tag => {
+                        const keywords = advancedFilterKeywords[tag] || [tag];
+                        return keywords.some(keyword => abilityText.includes(keyword.toLowerCase()));
+                    });
+                }
+
+                return nameMatch && attrMatch && rarityMatch && hpMatch && atkMatch && defMatch && tagMatch;
+            });
+
+            const sortedUnits = filteredUnits.sort((a, b) => {
+                if (!sortField) {
+                    return a.name.localeCompare(b.name);
+                }
+                const fieldMap = { hp: 'maxHp', atk: 'maxAtk', def: 'maxDef' };
+                const field = fieldMap[sortField];
+                const diff = (a[field] || 0) - (b[field] || 0);
+                return sortOrder === 'asc' ? diff : -diff;
+            });
+
+            unitListContainer.innerHTML = '';
+            if (sortedUnits.length === 0) {
+                unitListContainer.innerHTML = '<p class="text-muted text-center mb-0">Không có nhân vật phù hợp bộ lọc.</p>';
+                return;
+            }
+
+            sortedUnits.forEach(unit => {
+                const div = document.createElement('div');
+                div.className = 'unit-checkbox-item';
+                div.setAttribute('data-unit-name', unit.name);
+                div.onclick = () => {
+                    selectedUnitName = unit.name;
+                    document.querySelectorAll('#unitListContainer .unit-checkbox-item').forEach(item => {
+                        item.style.backgroundColor = '';
+                    });
+                    div.style.backgroundColor = '#e7f3ff';
+                };
+
+                const img = document.createElement('img');
+                // Support both Cloudinary URL and local path
+                img.src = (unit.imgLink && (unit.imgLink.startsWith('http://') || unit.imgLink.startsWith('https://'))) 
+                    ? unit.imgLink 
+                    : `/${unit.isSsr ? 'assets/ssr' : 'assets/sr'}/${unit.imgLink}`;
+                img.onerror = function() {
+                    this.style.display = 'none';
+                };
+
+                const info = document.createElement('div');
+                info.className = 'unit-info';
+                info.innerHTML = `
+                    <strong>${unit.name}</strong><br>
+                    <small>${unit.attribute} | ${unit.isSsr ? 'SSR' : 'SR'}</small><br>
+                    <small>HP: ${unit.maxHp} | ATK: ${unit.maxAtk} | DEF: ${unit.maxDef}</small>
+                `;
+
+                if (selectedUnitName === unit.name) {
+                    div.style.backgroundColor = '#e7f3ff';
+                }
+
+                div.appendChild(img);
+                div.appendChild(info);
+                unitListContainer.appendChild(div);
+            });
+        }
+
+        function initializeUnitFilterEvents() {
+            if (unitFiltersInitialized) return;
+            const handler = () => renderUnitList();
+            unitSearchInput?.addEventListener('input', handler);
+            unitAttributeFilter?.addEventListener('change', handler);
+            unitRarityFilter?.addEventListener('change', handler);
+            unitMinHpInput?.addEventListener('input', handler);
+            unitMinAtkInput?.addEventListener('input', handler);
+            unitMinDefInput?.addEventListener('input', handler);
+            unitSortFieldSelect?.addEventListener('change', handler);
+            unitSortOrderSelect?.addEventListener('change', handler);
+
+            unitApplyAdvancedFilterBtn?.addEventListener('click', () => {
+                unitSelectedTags = Array.from(document.querySelectorAll('#unitAdvanceFilterModal .unit-advance-check:checked'))
+                    .map(cb => cb.value);
+                updateAdvancedFilterSummary();
+                const modalInstance = bootstrap.Modal.getInstance(unitAdvanceFilterModalEl);
+                modalInstance?.hide();
+                renderUnitList();
+            });
+
+            unitResetFiltersBtn?.addEventListener('click', () => {
+                resetUnitFilters();
+                renderUnitList();
+            });
+
+            updateAdvancedFilterSummary();
+            unitFiltersInitialized = true;
+        }
+
+        function toggleEquipmentDisplay(slotIndex, unitType) {
+            const slot = document.getElementById(`slot-${slotIndex}`);
+            const toggleBtn = document.getElementById(`toggle-${unitType}-${slotIndex}`);
+            
+            if (unitType === 'main') {
+                slot.classList.toggle('show-equipment-main');
+                if (slot.classList.contains('show-equipment-main')) {
+                    toggleBtn.textContent = 'Nhân vật';
+                } else {
+                    toggleBtn.textContent = 'Trang bị';
+                }
+            } else if (unitType === 'support') {
+                slot.classList.toggle('show-equipment-support');
+                if (slot.classList.contains('show-equipment-support')) {
+                    toggleBtn.textContent = 'Nhân vật';
+                } else {
+                    toggleBtn.textContent = 'Trang bị';
+                }
+            }
+        }
+
+        function selectUnit(slotIndex, unitType) {
+            currentSlotIndex = slotIndex;
+            currentUnitType = unitType;
+            selectedUnitName = null;
+
+            const usedMainUnits = mainUnitsData
+                .map((u, idx) => idx !== slotIndex && u ? u.name : null)
+                .filter(Boolean);
+            const usedSupportUnits = supportUnitsData
+                .map((u, idx) => idx !== slotIndex && u ? u.name : null)
+                .filter(Boolean);
+            const usedUnits = [...usedMainUnits, ...usedSupportUnits];
+
+            unitModalData = ownedUnits
+                .filter(unit => !usedUnits.includes(unit.name))
+                .map(unit => ({
+                    ...unit,
+                    abilityText: buildAbilityText(unit)
+                }));
+
+            resetUnitFilters();
+            initializeUnitFilterEvents();
+            renderUnitList();
+
+            const modal = new bootstrap.Modal(document.getElementById('unitSelectionModal'));
+            modal.show();
+        }
+
+        function removeUnit() {
+            selectedUnitName = '';
+            confirmUnitSelection();
+        }
+
+        function confirmUnitSelection() {
+            if (selectedUnitName === null && currentSlotIndex >= 0) {
+                // Allow removing unit by selecting nothing
+                selectedUnitName = '';
+            }
+            
+            if (selectedUnitName !== null || selectedUnitName === '') {
+                fetch('/deck/set-unit', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        slotIndex: currentSlotIndex,
+                        unitName: selectedUnitName || null,
+                        unitType: currentUnitType
+                    })
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    } else {
+                        alert('Lỗi: ' + (data.error || 'Unknown error'));
+                    }
+                });
+            }
+            
+            bootstrap.Modal.getInstance(document.getElementById('unitSelectionModal')).hide();
+        }
+
+        function removeSupportUnit(slotIndex) {
+            if (confirm('Bạn có chắc muốn gỡ support unit này?')) {
+                fetch('/deck/set-unit', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        slotIndex: slotIndex,
+                        unitName: null,
+                        unitType: 'support'
+                    })
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    } else {
+                        alert('Lỗi: ' + (data.error || 'Unknown error'));
+                    }
+                });
+            }
+        }
+
+        let equipmentModalData = [];
+        let equipmentFiltersInitialized = false;
+
+        function renderEquipmentList() {
+            const container = document.getElementById('equipmentListContainer');
+            if (!container) return;
+            
+            if (!equipmentModalData || equipmentModalData.length === 0) {
+                container.innerHTML = '<p class="text-muted text-center mb-0">Không có trang bị khả dụng.</p>';
+                return;
+            }
+
+            const searchInput = document.getElementById('equipmentSearchInput');
+            const attrSelect = document.getElementById('equipmentAttributeFilter');
+            const sortField = document.getElementById('equipmentSortField')?.value || '';
+            const sortOrder = document.getElementById('equipmentSortOrder')?.value || 'desc';
+
+            const searchTerm = (searchInput?.value || '').trim().toLowerCase();
+            const selectedAttr = attrSelect?.value || '';
+
+            // Filter equipment
+            const filteredEquipment = equipmentModalData.filter(equip => {
+                const text = (equip.englishName || equip.name).toLowerCase();
+                const matchesSearch = !searchTerm || text.includes(searchTerm);
+                const matchesAttribute = !selectedAttr || selectedAttr === '' || selectedAttr === 'all' || equip.attribute === selectedAttr;
+                return matchesSearch && matchesAttribute;
+            });
+
+            // Sort equipment
+            const sortedEquipment = filteredEquipment.sort((a, b) => {
+                if (!sortField) {
+                    return (a.englishName || a.name).localeCompare(b.englishName || b.name);
+                }
+                const fieldMap = { hp: 'hp', atk: 'atk', def: 'def' };
+                const field = fieldMap[sortField];
+                const diff = (a[field] || 0) - (b[field] || 0);
+                return sortOrder === 'asc' ? diff : -diff;
+            });
+
+            container.innerHTML = '';
+            if (sortedEquipment.length === 0) {
+                container.innerHTML = '<p class="text-muted text-center mb-0">Không có trang bị phù hợp bộ lọc.</p>';
+                return;
+            }
+
+            sortedEquipment.forEach(equip => {
+                const col = document.createElement('div');
+                col.className = 'col-md-3 mb-3';
+                
+                const card = document.createElement('div');
+                card.className = 'card equipment-card';
+                card.setAttribute('data-attribute', equip.attribute || '');
+                card.style.cursor = 'pointer';
+                card.onclick = () => {
+                    document.querySelectorAll('.equipment-card').forEach(c => {
+                        c.style.borderColor = '';
+                        c.style.borderWidth = '';
+                    });
+                    card.style.borderColor = '#0d6efd';
+                    card.style.borderWidth = '3px';
+                    selectedEquipmentName = equip.name;
+                };
+                
+                const img = document.createElement('img');
+                // Support both Cloudinary URL and local path
+                img.src = (equip.imageLink && (equip.imageLink.startsWith('http://') || equip.imageLink.startsWith('https://'))) 
+                    ? equip.imageLink 
+                    : `/assets/equipment/ssr/${encodeURIComponent(equip.imageLink)}`;
+                img.className = 'card-img-top equipment-modal-img';
+                img.style.height = '150px';
+                img.style.objectFit = 'cover';
+                img.onerror = function() {
+                    this.src = 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100\' height=\'100\'%3E%3Crect width=\'100\' height=\'100\' fill=\'%23ccc\'/%3E%3C/svg%3E';
+                };
+                
+                const body = document.createElement('div');
+                body.className = 'card-body';
+                body.innerHTML = `
+                    <small><strong>${equip.englishName || equip.name}</strong><br>
+                    ${equip.attribute}<br>
+                    <span class="text-muted">HP: ${equip.hp || 0} | ATK: ${equip.atk || 0} | DEF: ${equip.def || 0}</span></small>
+                `;
+                
+                card.appendChild(img);
+                card.appendChild(body);
+                col.appendChild(card);
+                container.appendChild(col);
+            });
+        }
+
+        function initializeEquipmentFilterEvents() {
+            if (equipmentFiltersInitialized) return;
+            const handler = () => renderEquipmentList();
+            
+            const equipmentSearchInput = document.getElementById('equipmentSearchInput');
+            const equipmentAttributeFilter = document.getElementById('equipmentAttributeFilter');
+            const equipmentSortField = document.getElementById('equipmentSortField');
+            const equipmentSortOrder = document.getElementById('equipmentSortOrder');
+            
+            equipmentSearchInput?.addEventListener('input', handler);
+            equipmentAttributeFilter?.addEventListener('change', handler);
+            equipmentSortField?.addEventListener('change', handler);
+            equipmentSortOrder?.addEventListener('change', handler);
+            
+            equipmentFiltersInitialized = true;
+        }
+
+        function selectEquipment(slotIndex, equipmentIndex, unitType) {
+            currentSlotIndex = slotIndex;
+            currentEquipmentIndex = equipmentIndex;
+            currentUnitType = unitType;
+            selectedEquipmentName = null;
+            equipmentModalConfirmed = false;
+            
+            // Reset filters
+            const equipmentSearchInput = document.getElementById('equipmentSearchInput');
+            const equipmentAttributeFilter = document.getElementById('equipmentAttributeFilter');
+            const equipmentSortField = document.getElementById('equipmentSortField');
+            const equipmentSortOrder = document.getElementById('equipmentSortOrder');
+            
+            if (equipmentSearchInput) equipmentSearchInput.value = '';
+            if (equipmentAttributeFilter) equipmentAttributeFilter.value = '';
+            if (equipmentSortField) equipmentSortField.value = '';
+            if (equipmentSortOrder) equipmentSortOrder.value = 'desc';
+            
+            // Store equipment data for filtering and sorting
+            equipmentModalData = [...allEquipment];
+            
+            initializeEquipmentFilterEvents();
+            renderEquipmentList();
+            
+            const modal = new bootstrap.Modal(document.getElementById('equipmentSelectionModal'));
+            modal.show();
+        }
+
+        function cancelEquipmentSelection() {
+            selectedEquipmentName = null;
+            equipmentModalConfirmed = false;
+        }
+
+        // Handle equipment selection when modal is hidden
+        document.getElementById('equipmentSelectionModal').addEventListener('hidden.bs.modal', function() {
+            // Only process if equipment was selected or remove button was clicked
+            if (equipmentModalConfirmed) {
+                fetch('/deck/set-equipment', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        slotIndex: currentSlotIndex,
+                        equipmentIndex: currentEquipmentIndex,
+                        equipmentName: selectedEquipmentName || null,
+                        unitType: currentUnitType
+                    })
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        // Save toggle state to localStorage before reload
+                        localStorage.setItem(`equipment-toggle-${currentSlotIndex}-${currentUnitType}`, 'true');
+                        location.reload();
+                    } else {
+                        alert('Lỗi: ' + (data.error || 'Unknown error'));
+                    }
+                });
+            }
+        });
+
+        function removeEquipment() {
+            selectedEquipmentName = '';
+            equipmentModalConfirmed = true;
+            bootstrap.Modal.getInstance(document.getElementById('equipmentSelectionModal')).hide();
+        }
+
+        // Handle equipment card click to confirm selection
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('.card') && document.getElementById('equipmentSelectionModal').classList.contains('show')) {
+                setTimeout(() => {
+                    if (selectedEquipmentName) {
+                        equipmentModalConfirmed = true;
+                        bootstrap.Modal.getInstance(document.getElementById('equipmentSelectionModal')).hide();
+                    }
+                }, 100);
+            }
+        });
+
+        function showUnitDetail(slotIndex, unitType) {
+            // Fetch stats for the specific unit type
+            fetch(`/deck/stats/${slotIndex}?unitType=${unitType}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        const content = document.getElementById('unitDetailContent');
+                        
+                        if (unitType === 'main') {
+                            // Show main unit details
+                            const awknItems = [];
+                            if (data.mainUnit.awkn1) awknItems.push({ title: 'Awakening Ability 1', content: data.mainUnit.awkn1 });
+                            if (data.mainUnit.awkn2) awknItems.push({ title: 'Awakening Ability 2', content: data.mainUnit.awkn2 });
+                            if (data.mainUnit.awkn3) awknItems.push({ title: 'Awakening Ability 3', content: data.mainUnit.awkn3 });
+                            
+                            content.innerHTML = `
+                                <div class="row">
+                                    <div class="row mb-3">
+                                        <div class="col-auto image-container d-flex align-items-start">
+                                            <div class="position-relative d-inline-block">
+                                                <img src="${data.mainUnit.imgLink && (data.mainUnit.imgLink.startsWith('http://') || data.mainUnit.imgLink.startsWith('https://')) ? data.mainUnit.imgLink : '/' + (data.mainUnit.isSsr ? 'assets/ssr' : 'assets/sr') + '/' + data.mainUnit.imgLink}" 
+                                                     class="character-image rounded-circle" 
+                                                     style="width: 150px; height: 150px; object-fit: cover;"
+                                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                                <div class="fallback-image position-absolute top-0 start-50 translate-middle-x" style="display: none; width: 150px; height: 150px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 50%; align-items: center; justify-content: center; color: white; font-weight: bold;">
+                                                    <span>${data.mainUnit.name.substring(0, 2)}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col text-start">
+                                            <h4 class="mb-2">${data.mainUnit.name}</h4>
+                                            <div class="mb-2 d-flex align-items-center gap-2">
+                                                <span class="badge ${data.mainUnit.isSsr ? 'bg-warning text-dark' : 'bg-secondary'}">${data.mainUnit.isSsr ? 'SSR' : 'SR'}</span>
+                                                <img src="/assets/elements/${data.mainUnit.attribute.toLowerCase()}.png" 
+                                                     alt="${data.mainUnit.attribute}" 
+                                                     style="width: 24px; height: 24px; object-fit: contain;">
+                                            </div>
+                                            <p class="text-muted mb-2">CV: ${data.mainUnit.cv || 'N/A'}</p>
+                                            <div class="stats-section">
+                                                <div class="d-flex flex-column gap-1">
+                                                    <span><strong>HP:</strong> ${data.mainStats.finalHp}</span>
+                                                    <span><strong>ATK:</strong> ${data.mainStats.finalAtk}</span>
+                                                    <span><strong>DEF:</strong> ${data.mainStats.finalDef}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="accordion" id="abilitiesAccordion">
+                                            ${data.mainUnit.skill ? `
+                                            <div class="accordion-item">
+                                                <h2 class="accordion-header">
+                                                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSkill">
+                                                        <strong>Skill</strong>
+                                                    </button>
+                                                </h2>
+                                                <div id="collapseSkill" class="accordion-collapse collapse show" data-bs-parent="#abilitiesAccordion">
+                                                    <div class="accordion-body p-0">
+                                                        <div class="ability-content skill-content">${data.mainUnit.skill}</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            ` : ''}
+                                            ${data.mainUnit.abi1 ? `
+                                            <div class="accordion-item">
+                                                <h2 class="accordion-header">
+                                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseAbi1">
+                                                        <strong>Ability 1</strong>
+                                                    </button>
+                                                </h2>
+                                                <div id="collapseAbi1" class="accordion-collapse collapse" data-bs-parent="#abilitiesAccordion">
+                                                    <div class="accordion-body p-0">
+                                                        <div class="ability-content">${data.mainUnit.abi1}</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            ` : ''}
+                                            ${data.mainUnit.abi2 ? `
+                                            <div class="accordion-item">
+                                                <h2 class="accordion-header">
+                                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseAbi2">
+                                                        <strong>Ability 2</strong>
+                                                    </button>
+                                                </h2>
+                                                <div id="collapseAbi2" class="accordion-collapse collapse" data-bs-parent="#abilitiesAccordion">
+                                                    <div class="accordion-body p-0">
+                                                        <div class="ability-content">${data.mainUnit.abi2}</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            ` : ''}
+                                            ${data.mainUnit.spAbi ? `
+                                            <div class="accordion-item">
+                                                <h2 class="accordion-header">
+                                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSpAbi">
+                                                        <strong class="support-ability-title">Support Ability</strong>
+                                                    </button>
+                                                </h2>
+                                                <div id="collapseSpAbi" class="accordion-collapse collapse" data-bs-parent="#abilitiesAccordion">
+                                                    <div class="accordion-body p-0">
+                                                        <div class="ability-content">${data.mainUnit.spAbi}</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            ` : ''}
+                                        </div>
+                                        ${awknItems.length > 0 ? `
+                                        <div class="accordion" id="awknAccordion" style="margin-top: 0.5rem;">
+                                            ${awknItems.map((awkn, idx) => `
+                                            <div class="accordion-item">
+                                                <h2 class="accordion-header">
+                                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseAwkn${idx}">
+                                                        <strong>${awkn.title}</strong>
+                                                    </button>
+                                                </h2>
+                                                <div id="collapseAwkn${idx}" class="accordion-collapse collapse" data-bs-parent="#awknAccordion">
+                                                    <div class="accordion-body p-0">
+                                                        <div class="ability-content">${awkn.content}</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            `).join('')}
+                                        </div>
+                                        ` : ''}
+                                        
+                                        <div class="accordion mt-3" id="statsAccordion">
+                                            <div class="accordion-item">
+                                                <h2 class="accordion-header">
+                                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseStats">
+                                                        <strong>Stats Details</strong>
+                                                    </button>
+                                                </h2>
+                                                <div id="collapseStats" class="accordion-collapse collapse" data-bs-parent="#statsAccordion">
+                                                    <div class="accordion-body">
+                                                        <div class="ability-section">
+                                                            <div class="ability-title">Final Stats</div>
+                                                            <div class="ability-content">
+                                                                HP: ${data.mainStats.finalHp} (${data.mainStats.finalHp - data.mainUnit.maxHp >= 0 ? '+' : ''}${data.mainStats.finalHp - data.mainUnit.maxHp})<br>
+                                                                ATK: ${data.mainStats.finalAtk} (${data.mainStats.finalAtk - data.mainUnit.maxAtk >= 0 ? '+' : ''}${data.mainStats.finalAtk - data.mainUnit.maxAtk})<br>
+                                                                DEF: ${data.mainStats.finalDef} (${data.mainStats.finalDef - data.mainUnit.maxDef >= 0 ? '+' : ''}${data.mainStats.finalDef - data.mainUnit.maxDef})
+                                                            </div>
+                                                        </div>
+                                                        <div class="ability-section mt-3">
+                                                            <div class="ability-title">Equipment (2x2 Grid)</div>
+                                                            <div class="row mt-2">
+                                                                ${data.mainStats.equipments.length > 0 ? data.mainStats.equipments.map((eq, idx) => {
+                                                    const ability = eq.isSameType ? eq.abilitySameType : eq.abilityNotSameType;
+                                                    return `
+                                                    <div class="col-6 mb-2">
+                                                        <div class="card">
+                                                            <img src="${eq.imageLink && (eq.imageLink.startsWith('http://') || eq.imageLink.startsWith('https://')) ? eq.imageLink : '/assets/equipment/ssr/' + encodeURIComponent(eq.imageLink)}" 
+                                                                 style="width: 100%; height: 120px; object-fit: contain; background: #f8f9fa; padding: 5px;" 
+                                                                 onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100\' height=\'100\'%3E%3Crect width=\'100\' height=\'100\' fill=\'%23ccc\'/%3E%3C/svg%3E'">
+                                                            <div class="card-body p-2">
+                                                                <small><strong>${eq.englishName || eq.name}</strong></small><br>
+                                                                <small>${eq.attribute} ${eq.isSameType ? '(Same Type x1.2)' : ''}</small><br>
+                                                                <small>HP: ${eq.hp} | ATK: ${eq.atk} | DEF: ${eq.def}</small>
+                                                                ${ability ? `<br><small class="text-info"><strong>Ability:</strong> ${ability}</small>` : ''}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                `;
+                                                }).join('') : '<div class="col-12"><p class="text-muted">No equipment</p></div>'}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        } else if (unitType === 'support' && data.supportUnit) {
+                            // Show support unit details
+                            const awknItems = [];
+                            if (data.supportUnit.awkn1) awknItems.push({ title: 'Awakening Ability 1', content: data.supportUnit.awkn1 });
+                            if (data.supportUnit.awkn2) awknItems.push({ title: 'Awakening Ability 2', content: data.supportUnit.awkn2 });
+                            if (data.supportUnit.awkn3) awknItems.push({ title: 'Awakening Ability 3', content: data.supportUnit.awkn3 });
+                            
+                            content.innerHTML = `
+                                <div class="row">
+                                    <div class="row mb-3">
+                                        <div class="col-auto image-container d-flex align-items-start">
+                                            <div class="position-relative d-inline-block">
+                                                <img src="${data.supportUnit.imgLink && (data.supportUnit.imgLink.startsWith('http://') || data.supportUnit.imgLink.startsWith('https://')) ? data.supportUnit.imgLink : '/' + (data.supportUnit.isSsr ? 'assets/ssr' : 'assets/sr') + '/' + data.supportUnit.imgLink}" 
+                                                     class="character-image rounded-circle" 
+                                                     style="width: 150px; height: 150px; object-fit: cover;"
+                                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                                <div class="fallback-image position-absolute top-0 start-50 translate-middle-x" style="display: none; width: 150px; height: 150px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 50%; align-items: center; justify-content: center; color: white; font-weight: bold;">
+                                                    <span>${data.supportUnit.name.substring(0, 2)}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col text-start">
+                                            <h4 class="mb-2">${data.supportUnit.name}</h4>
+                                            <div class="mb-2 d-flex align-items-center gap-2">
+                                                <span class="badge ${data.supportUnit.isSsr ? 'bg-warning text-dark' : 'bg-secondary'}">${data.supportUnit.isSsr ? 'SSR' : 'SR'}</span>
+                                                <img src="/assets/elements/${data.supportUnit.attribute.toLowerCase()}.png" 
+                                                     alt="${data.supportUnit.attribute}" 
+                                                     style="width: 24px; height: 24px; object-fit: contain;">
+                                            </div>
+                                            <p class="text-muted mb-2">CV: ${data.supportUnit.cv || 'N/A'}</p>
+                                            ${data.supportStats ? `
+                                            <div class="stats-section">
+                                                <div class="d-flex flex-column gap-1">
+                                                    <span><strong>HP:</strong> ${data.supportStats.finalHp}</span>
+                                                    <span><strong>ATK:</strong> ${data.supportStats.finalAtk}</span>
+                                                    <span><strong>DEF:</strong> ${data.supportStats.finalDef}</span>
+                                                </div>
+                                            </div>
+                                            ` : ''}
+                                        </div>
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="accordion" id="abilitiesAccordion">
+                                            ${data.supportUnit.skill ? `
+                                            <div class="accordion-item">
+                                                <h2 class="accordion-header">
+                                                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSkill">
+                                                        <strong>Skill</strong>
+                                                    </button>
+                                                </h2>
+                                                <div id="collapseSkill" class="accordion-collapse collapse show" data-bs-parent="#abilitiesAccordion">
+                                                    <div class="accordion-body p-0">
+                                                        <div class="ability-content skill-content">${data.supportUnit.skill}</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            ` : ''}
+                                            ${data.supportUnit.abi1 ? `
+                                            <div class="accordion-item">
+                                                <h2 class="accordion-header">
+                                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseAbi1">
+                                                        <strong>Ability 1</strong>
+                                                    </button>
+                                                </h2>
+                                                <div id="collapseAbi1" class="accordion-collapse collapse" data-bs-parent="#abilitiesAccordion">
+                                                    <div class="accordion-body p-0">
+                                                        <div class="ability-content">${data.supportUnit.abi1}</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            ` : ''}
+                                            ${data.supportUnit.abi2 ? `
+                                            <div class="accordion-item">
+                                                <h2 class="accordion-header">
+                                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseAbi2">
+                                                        <strong>Ability 2</strong>
+                                                    </button>
+                                                </h2>
+                                                <div id="collapseAbi2" class="accordion-collapse collapse" data-bs-parent="#abilitiesAccordion">
+                                                    <div class="accordion-body p-0">
+                                                        <div class="ability-content">${data.supportUnit.abi2}</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            ` : ''}
+                                            ${data.supportUnit.spAbi ? `
+                                            <div class="accordion-item">
+                                                <h2 class="accordion-header">
+                                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSpAbi">
+                                                        <strong class="support-ability-title">Support Ability</strong>
+                                                    </button>
+                                                </h2>
+                                                <div id="collapseSpAbi" class="accordion-collapse collapse" data-bs-parent="#abilitiesAccordion">
+                                                    <div class="accordion-body p-0">
+                                                        <div class="ability-content">${data.supportUnit.spAbi}</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            ` : ''}
+                                        </div>
+                                        ${awknItems.length > 0 ? `
+                                        <div class="accordion" id="awknAccordion" style="margin-top: 0.5rem;">
+                                            ${awknItems.map((awkn, idx) => `
+                                            <div class="accordion-item">
+                                                <h2 class="accordion-header">
+                                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseAwkn${idx}">
+                                                        <strong>${awkn.title}</strong>
+                                                    </button>
+                                                </h2>
+                                                <div id="collapseAwkn${idx}" class="accordion-collapse collapse" data-bs-parent="#awknAccordion">
+                                                    <div class="accordion-body p-0">
+                                                        <div class="ability-content">${awkn.content}</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            `).join('')}
+                                        </div>
+                                        ` : ''}
+                                        
+                                        <div class="accordion mt-3" id="statsAccordion">
+                                            <div class="accordion-item">
+                                                <h2 class="accordion-header">
+                                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseStats">
+                                                        <strong>Stats Details</strong>
+                                                    </button>
+                                                </h2>
+                                                <div id="collapseStats" class="accordion-collapse collapse" data-bs-parent="#statsAccordion">
+                                                    <div class="accordion-body">
+                                                        <div class="ability-section">
+                                                            <div class="ability-title">50% Stats Added to Main</div>
+                                                            <div class="ability-content">HP: ${Math.floor(data.supportUnit.maxHp * 0.5)} | ATK: ${Math.floor(data.supportUnit.maxAtk * 0.5)} | DEF: ${Math.floor(data.supportUnit.maxDef * 0.5)}</div>
+                                                        </div>
+                                                        ${data.supportStats ? `
+                                                        <div class="ability-section mt-3">
+                                                            <div class="ability-title">Final Stats</div>
+                                                            <div class="ability-content">
+                                                                HP: ${data.supportStats.finalHp} (${data.supportStats.finalHp - data.supportUnit.maxHp >= 0 ? '+' : ''}${data.supportStats.finalHp - data.supportUnit.maxHp})<br>
+                                                                ATK: ${data.supportStats.finalAtk} (${data.supportStats.finalAtk - data.supportUnit.maxAtk >= 0 ? '+' : ''}${data.supportStats.finalAtk - data.supportUnit.maxAtk})<br>
+                                                                DEF: ${data.supportStats.finalDef} (${data.supportStats.finalDef - data.supportUnit.maxDef >= 0 ? '+' : ''}${data.supportStats.finalDef - data.supportUnit.maxDef})
+                                                            </div>
+                                                        </div>
+                                                        <div class="ability-section mt-3">
+                                                            <div class="ability-title">Support Equipment</div>
+                                                            <div class="row mt-2">
+                                                                ${data.supportStats.equipments && data.supportStats.equipments.length > 0 
+                                                                    ? data.supportStats.equipments.map((eq, idx) => {
+                                                            const ability = eq.isSameType ? eq.abilitySameType : eq.abilityNotSameType;
+                                                            return `
+                                                            <div class="col-6 mb-2">
+                                                                <div class="card">
+                                                                    <img src="${eq.imageLink && (eq.imageLink.startsWith('http://') || eq.imageLink.startsWith('https://')) ? eq.imageLink : '/assets/equipment/ssr/' + encodeURIComponent(eq.imageLink)}" 
+                                                                         style="width: 100%; height: 120px; object-fit: contain; background: #f8f9fa; padding: 5px;" 
+                                                                         onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100\' height=\'100\'%3E%3Crect width=\'100\' height=\'100\' fill=\'%23ccc\'/%3E%3C/svg%3E'">
+                                                                    <div class="card-body p-2">
+                                                                        <small><strong>${eq.englishName || eq.name}</strong></small><br>
+                                                                        <small>${eq.attribute} ${eq.isSameType ? '(Same Type x1.2)' : ''}</small><br>
+                                                                        <small>HP: ${eq.hp} | ATK: ${eq.atk} | DEF: ${eq.def}</small>
+                                                                        ${ability ? `<br><small class="text-info"><strong>Ability:</strong> ${ability}</small>` : ''}
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        `;
+                                                        }).join('') 
+                                                                    : '<div class="col-12"><p class="text-muted">No equipment</p></div>'}
+                                                            </div>
+                                                        </div>
+                                                        ` : ''}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        }
+                        
+                        const modal = new bootstrap.Modal(document.getElementById('unitDetailModal'));
+                        modal.show();
+                    } else {
+                        alert('Lỗi: ' + (data.error || 'Unknown error'));
+                    }
+                });
+        }
+
+        // Store buffs and debuffs data
+        const individualBuffsData = <%- JSON.stringify(individualBuffs || []) %>;
+        const individualDebuffsData = <%- JSON.stringify(individualDebuffs || []) %>;
+        const partyBuffsData = <%- JSON.stringify(partyBuffs || []) %>;
+        const partyDebuffsData = <%- JSON.stringify(partyDebuffs || []) %>;
+
+        // Show buffs modal
+        function showBuffsModal() {
+            const individualContainer = document.getElementById('modalIndividualBuffs');
+            const partyContainer = document.getElementById('modalPartyBuffs');
+            
+            if (individualBuffsData.length === 0) {
+                individualContainer.innerHTML = '<p class="text-muted">Không có hiệu ứng này trong party</p>';
+            } else {
+                individualContainer.innerHTML = individualBuffsData.map(buff => `
+                    <div class="buff-item">
+                        <div class="d-flex align-items-start">
+                            <img src="/${buff.isSsr ? 'assets/ssr' : 'assets/sr'}/${buff.unitImage}" 
+                                 style="width: 60px; height: 60px; object-fit: cover; border-radius: 5px; margin-right: 10px; flex-shrink: 0;"
+                                 onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'60\' height=\'60\'%3E%3Crect width=\'60\' height=\'60\' fill=\'%23ccc\'/%3E%3C/svg%3E'">
+                            <div class="flex-grow-1">
+                                <strong>${buff.unitName}</strong>
+                                ${buff.buffs.map(b => `<div class="mt-2"><small><strong>${b.source}:</strong> ${b.text}</small></div>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            if (partyBuffsData.length === 0) {
+                partyContainer.innerHTML = '<p class="text-muted">Không có hiệu ứng này trong party</p>';
+            } else {
+                partyContainer.innerHTML = partyBuffsData.map(buff => `
+                    <div class="buff-item">
+                        <div class="d-flex align-items-start">
+                            <img src="/${buff.isSsr ? 'assets/ssr' : 'assets/sr'}/${buff.unitImage}" 
+                                 style="width: 60px; height: 60px; object-fit: cover; border-radius: 5px; margin-right: 10px; flex-shrink: 0;"
+                                 onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'60\' height=\'60\'%3E%3Crect width=\'60\' height=\'60\' fill=\'%23ccc\'/%3E%3C/svg%3E'">
+                            <div class="flex-grow-1">
+                                <strong>${buff.unitName}${buff.isSupport ? ' <span class="badge bg-success">Support</span>' : ''}</strong>
+                                <div class="mt-2"><small><strong>${buff.source}:</strong> ${buff.ability}</small></div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            const modal = new bootstrap.Modal(document.getElementById('buffsModal'));
+            modal.show();
+        }
+
+        // Show debuffs modal
+        function showDebuffsModal() {
+            const individualContainer = document.getElementById('modalIndividualDebuffs');
+            const partyContainer = document.getElementById('modalPartyDebuffs');
+            
+            if (individualDebuffsData.length === 0) {
+                individualContainer.innerHTML = '<p class="text-muted">Không có hiệu ứng này trong party</p>';
+            } else {
+                individualContainer.innerHTML = individualDebuffsData.map(debuff => `
+                    <div class="buff-item" style="border-left-color: #dc3545;">
+                        <div class="d-flex align-items-start">
+                            <img src="/${debuff.isSsr ? 'assets/ssr' : 'assets/sr'}/${debuff.unitImage}" 
+                                 style="width: 60px; height: 60px; object-fit: cover; border-radius: 5px; margin-right: 10px; flex-shrink: 0;"
+                                 onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'60\' height=\'60\'%3E%3Crect width=\'60\' height=\'60\' fill=\'%23ccc\'/%3E%3C/svg%3E'">
+                            <div class="flex-grow-1">
+                                <strong>${debuff.unitName}</strong>
+                                ${debuff.debuffs.map(d => `<div class="mt-2"><small><strong>${d.source}:</strong> ${d.text}</small></div>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            if (partyDebuffsData.length === 0) {
+                partyContainer.innerHTML = '<p class="text-muted">Không có hiệu ứng này trong party</p>';
+            } else {
+                partyContainer.innerHTML = partyDebuffsData.map(debuff => `
+                    <div class="buff-item" style="border-left-color: #dc3545;">
+                        <div class="d-flex align-items-start">
+                            <img src="/${debuff.isSsr ? 'assets/ssr' : 'assets/sr'}/${debuff.unitImage}" 
+                                 style="width: 60px; height: 60px; object-fit: cover; border-radius: 5px; margin-right: 10px; flex-shrink: 0;"
+                                 onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'60\' height=\'60\'%3E%3Crect width=\'60\' height=\'60\' fill=\'%23ccc\'/%3E%3C/svg%3E'">
+                            <div class="flex-grow-1">
+                                <strong>${debuff.unitName}${debuff.isSupport ? ' <span class="badge bg-success">Support</span>' : ''}</strong>
+                                <div class="mt-2"><small><strong>${debuff.source}:</strong> ${debuff.ability}</small></div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            const modal = new bootstrap.Modal(document.getElementById('debuffsModal'));
+            modal.show();
+        }
+
+        // Auto toggle equipment view if was toggled before reload
+        window.addEventListener('DOMContentLoaded', function() {
+            for (let i = 0; i < 5; i++) {
+                // Check main unit
+                if (localStorage.getItem(`equipment-toggle-${i}-main`) === 'true') {
+                    const slot = document.getElementById(`slot-${i}`);
+                    const toggleBtn = document.getElementById(`toggle-main-${i}`);
+                    if (slot && toggleBtn) {
+                        slot.classList.add('show-equipment-main');
+                        toggleBtn.textContent = 'Nhân vật';
+                        localStorage.removeItem(`equipment-toggle-${i}-main`);
+                    }
+                }
+                // Check support unit
+                if (localStorage.getItem(`equipment-toggle-${i}-support`) === 'true') {
+                    const slot = document.getElementById(`slot-${i}`);
+                    const toggleBtn = document.getElementById(`toggle-support-${i}`);
+                    if (slot && toggleBtn) {
+                        slot.classList.add('show-equipment-support');
+                        toggleBtn.textContent = 'Nhân vật';
+                        localStorage.removeItem(`equipment-toggle-${i}-support`);
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

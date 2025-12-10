@@ -1,0 +1,224 @@
+<!-- Toast Container -->
+<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 9999;">
+    <!-- Toasts will be added here dynamically -->
+</div>
+
+<style>
+.toast {
+    min-width: 350px;
+    animation: slideInRight 0.3s ease-out;
+}
+
+@keyframes slideInRight {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+.toast-success {
+    background-color: #d4edda;
+    border-color: #c3e6cb;
+    color: #155724;
+}
+
+.toast-danger-custom {
+    background-color: #f8d7da;
+    border-color: #f5c2c7;
+    color: #842029;
+}
+
+.toast-header.bg-success {
+    color: white;
+}
+
+.toast-header.bg-danger {
+    color: white;
+}
+
+.unit-name-toast {
+    font-weight: 600;
+    color: #0d6efd;
+    display: block;
+    margin-top: 5px;
+}
+
+.toast-unit-image {
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-right: 10px;
+    border: 2px solid #28a745;
+}
+
+.toast-body {
+    display: flex;
+    align-items: center;
+}
+
+.toast-unit-info {
+    flex: 1;
+}
+</style>
+
+<script>
+/**
+ * Show toast notifications for added units with queue system
+ * @param {Array} addedUnits - Array of unit objects {name, imgLink, isSsr}
+ * @param {number} batchSize - Number of toasts to show at once (default: 5)
+ */
+function showAddedUnitsToasts(addedUnits, batchSize = 5) {
+    if (!addedUnits || addedUnits.length === 0) {
+        return;
+    }
+
+    const container = document.querySelector('.toast-container');
+    if (!container) {
+        console.error('Toast container not found');
+        return;
+    }
+
+    console.log(' Showing toasts for', addedUnits.length, 'units');
+
+    // Split into batches
+    const batches = [];
+    for (let i = 0; i < addedUnits.length; i += batchSize) {
+        batches.push(addedUnits.slice(i, i + batchSize));
+    }
+
+    console.log(' Split into', batches.length, 'batches');
+
+    // Process batches sequentially
+    let currentBatch = 0;
+    
+    function showBatch(batchIndex) {
+        if (batchIndex >= batches.length) {
+            console.log(' All toasts shown!');
+            return;
+        }
+
+        const batch = batches[batchIndex];
+        console.log(` Showing batch ${batchIndex + 1}/${batches.length} (${batch.length} units)`);
+        
+        let longestDelay = 0;
+
+        batch.forEach((unit, index) => {
+            setTimeout(() => {
+                const toastId = 'toast-' + Date.now() + '-' + Math.random();
+                // Support both Cloudinary URL and local path
+                const imagePath = (unit.imgLink && (unit.imgLink.startsWith('http://') || unit.imgLink.startsWith('https://'))) 
+                    ? unit.imgLink 
+                    : `/assets/${unit.isSsr ? 'ssr' : 'sr'}/${unit.imgLink}`;
+                
+                const toastHtml = `
+                    <div id="${toastId}" class="toast toast-success" role="alert" aria-live="assertive" aria-atomic="true" data-bs-autohide="true" data-bs-delay="4000">
+                        <div class="toast-header bg-success">
+                            <strong class="me-auto"> Thêm thành công</strong>
+                            <small>${batchIndex * batchSize + index + 1}/${addedUnits.length}</small>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
+                        </div>
+                        <div class="toast-body">
+                            <img src="${imagePath}" 
+                                 class="toast-unit-image" 
+                                 alt="${escapeHtml(unit.name)}"
+                                 onerror="this.style.display='none';">
+                            <div class="toast-unit-info">
+                                <div>Đã thêm nhân vật:</div>
+                                <span class="unit-name-toast">${escapeHtml(unit.name)}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                container.insertAdjacentHTML('beforeend', toastHtml);
+                
+                const toastElement = document.getElementById(toastId);
+                const toast = new bootstrap.Toast(toastElement);
+                toast.show();
+                
+                // Remove from DOM after hidden
+                toastElement.addEventListener('hidden.bs.toast', function() {
+                    toastElement.remove();
+                });
+            }, index * 200); // Stagger by 200ms
+            
+            longestDelay = index * 200;
+        });
+
+        // Wait for current batch to finish (4000ms auto-hide + last toast delay + buffer)
+        const waitTime = longestDelay + 4000 + 500;
+        
+        setTimeout(() => {
+            showBatch(batchIndex + 1); // Show next batch
+        }, waitTime);
+    }
+
+    // Start showing from first batch
+    showBatch(0);
+}
+
+function showRemovedUnitsToasts(removedUnits) {
+    if (!removedUnits || removedUnits.length === 0) {
+        return;
+    }
+
+    const container = document.querySelector('.toast-container');
+    if (!container) return;
+
+    removedUnits.forEach((unit, index) => {
+        const toastId = 'toast-removed-' + Date.now() + '-' + index;
+        const imagePath = `/assets/${unit.isSsr ? 'ssr' : 'sr'}/${unit.imgLink}`;
+
+        const toastHtml = `
+            <div id="${toastId}" class="toast toast-danger-custom" role="alert" aria-live="assertive" aria-atomic="true" data-bs-autohide="true" data-bs-delay="3500">
+                <div class="toast-header bg-danger">
+                    <strong class="me-auto">Đã xóa nhân vật</strong>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+                <div class="toast-body">
+                    <img src="${imagePath}"
+                         class="toast-unit-image"
+                         alt="${escapeHtml(unit.name)}"
+                         onerror="this.style.display='none';">
+                    <div class="toast-unit-info">
+                        <div>Đã xóa khỏi danh sách:</div>
+                        <span class="unit-name-toast">${escapeHtml(unit.name)}</span>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        container.insertAdjacentHTML('beforeend', toastHtml);
+        const toastElement = document.getElementById(toastId);
+        const toast = new bootstrap.Toast(toastElement);
+        toast.show();
+        toastElement.addEventListener('hidden.bs.toast', () => toastElement.remove());
+    });
+}
+
+/**
+ * Escape HTML to prevent XSS
+ */
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// Auto-show toasts on page load if addedUnits exists
+document.addEventListener('DOMContentLoaded', function() {
+    if (typeof addedUnitsData !== 'undefined' && addedUnitsData.length > 0) {
+        console.log('Showing toasts for', addedUnitsData.length, 'added units');
+        showAddedUnitsToasts(addedUnitsData);
+    }
+    if (typeof removedUnitsData !== 'undefined' && removedUnitsData.length > 0) {
+        showRemovedUnitsToasts(removedUnitsData);
+    }
+});
+</script>
+

@@ -1,0 +1,251 @@
+<div class="modal fade" id="advanceFilterModal" tabindex="-1" aria-labelledby="advanceFilterModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="advanceFilterModalLabel">Advanced Filter</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
+                <div class="row">
+                    <!-- Buff Effects -->
+                    <div class="col-md-6 mb-4">
+                        <h6 class="border-bottom pb-2">Buff Effects (Self/Allies)</h6>
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="form-check">
+                                    <input class="form-check-input advance-check" type="checkbox" value="ATK up" id="atk-up">
+                                    <label class="form-check-label" for="atk-up">ATK up</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input advance-check" type="checkbox" value="DEF up" id="def-up">
+                                    <label class="form-check-label" for="def-up">DEF up</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input advance-check" type="checkbox" value="HP up" id="hp-up">
+                                    <label class="form-check-label" for="hp-up">HP up</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input advance-check" type="checkbox" value="Skill Power up" id="skill-power-up">
+                                    <label class="form-check-label" for="skill-power-up">Skill Power up</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input advance-check" type="checkbox" value="Critical Rate up" id="critical-rate-up">
+                                    <label class="form-check-label" for="critical-rate-up">Critical Rate up</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input advance-check" type="checkbox" value="Skill Gauge charge" id="skill-gauge-charge">
+                                    <label class="form-check-label" for="skill-gauge-charge">Skill Gauge charge</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input advance-check" type="checkbox" value="Damage cut" id="damage-cut">
+                                    <label class="form-check-label" for="damage-cut">Damage cut</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input advance-check" type="checkbox" value="Status Ailment Resistance up" id="ailment-resistance-up">
+                                    <label class="form-check-label" for="ailment-resistance-up">Status Ailment Resistance up</label>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="form-check">
+                                    <input class="form-check-input advance-check" type="checkbox" value="Heal" id="heal">
+                                    <label class="form-check-label" for="heal">Heal</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input advance-check" type="checkbox" value="Barrier" id="barrier">
+                                    <label class="form-check-label" for="barrier">Barrier</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input advance-check" type="checkbox" value="Cooperative Attack" id="cooperative-attack">
+                                    <label class="form-check-label" for="cooperative-attack">Cooperative Attack</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input advance-check" type="checkbox" value="Status Ailment Infliction Rate up" id="ailment-infliction-up">
+                                    <label class="form-check-label" for="ailment-infliction-up">Status Ailment Infliction Rate up</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input advance-check" type="checkbox" value="Debuff Removal" id="debuff-removal">
+                                    <label class="form-check-label" for="debuff-removal">Debuff Removal</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input advance-check" type="checkbox" value="Buff Removal from Enemies" id="buff-removal">
+                                    <label class="form-check-label" for="buff-removal">Buff Removal from Enemies</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input advance-check" type="checkbox" value="Revive" id="revive">
+                                    <label class="form-check-label" for="revive">Revive</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Debuff Effects -->
+                    <div class="col-md-6 mb-4">
+                        <h6 class="border-bottom pb-2">Debuff Effects (Enemies)</h6>
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="form-check">
+                                    <input class="form-check-input advance-check" type="checkbox" value="ATK down" id="atk-down">
+                                    <label class="form-check-label" for="atk-down">ATK down</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input advance-check" type="checkbox" value="DEF down" id="def-down">
+                                    <label class="form-check-label" for="def-down">DEF down</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input advance-check" type="checkbox" value="Skill Power down" id="skill-power-down">
+                                    <label class="form-check-label" for="skill-power-down">Skill Power down</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input advance-check" type="checkbox" value="Critical Rate down" id="critical-rate-down">
+                                    <label class="form-check-label" for="critical-rate-down">Critical Rate down</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input advance-check" type="checkbox" value="Skill Gauge down" id="skill-gauge-down">
+                                    <label class="form-check-label" for="skill-gauge-down">Skill Gauge down</label>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="form-check">
+                                    <input class="form-check-input advance-check" type="checkbox" value="Accuracy DOWN" id="accuracy-down">
+                                    <label class="form-check-label" for="accuracy-down">Accuracy DOWN</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input advance-check" type="checkbox" value="Status Ailment" id="status-ailment">
+                                    <label class="form-check-label" for="status-ailment">Status Ailment</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input advance-check" type="checkbox" value="Status Ailment Resistance DOWN" id="ailment-resistance-down">
+                                    <label class="form-check-label" for="ailment-resistance-down">Status Ailment Resistance DOWN</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Activation Conditions -->
+                    <div class="col-md-6 mb-4">
+                        <h6 class="border-bottom pb-2">Activation Conditions/Mechanics</h6>
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="form-check">
+                                    <input class="form-check-input advance-check" type="checkbox" value="HP-based" id="hp-based">
+                                    <label class="form-check-label" for="hp-based">HP-based</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input advance-check" type="checkbox" value="When ally is KO'd" id="ally-ko">
+                                    <label class="form-check-label" for="ally-ko">When ally is KO'd</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input advance-check" type="checkbox" value="On Attack" id="on-attack">
+                                    <label class="form-check-label" for="on-attack">On Attack</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input advance-check" type="checkbox" value="On Being Hit" id="on-being-hit">
+                                    <label class="form-check-label" for="on-being-hit">On Being Hit</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input advance-check" type="checkbox" value="Start of Battle" id="start-battle">
+                                    <label class="form-check-label" for="start-battle">Start of Battle</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input advance-check" type="checkbox" value="Start of Turn" id="start-turn">
+                                    <label class="form-check-label" for="start-turn">Start of Turn</label>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="form-check">
+                                    <input class="form-check-input advance-check" type="checkbox" value="End of Turn" id="end-turn">
+                                    <label class="form-check-label" for="end-turn">End of Turn</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input advance-check" type="checkbox" value="When Skill Gauge is MAX" id="skill-gauge-max">
+                                    <label class="form-check-label" for="skill-gauge-max">When Skill Gauge is MAX</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input advance-check" type="checkbox" value="Counterattack" id="counterattack">
+                                    <label class="form-check-label" for="counterattack">Counterattack</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input advance-check" type="checkbox" value="Follow-up Attack" id="follow-up-attack">
+                                    <label class="form-check-label" for="follow-up-attack">Follow-up Attack</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input advance-check" type="checkbox" value="Preemptive Attack" id="preemptive-attack">
+                                    <label class="form-check-label" for="preemptive-attack">Preemptive Attack</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input advance-check" type="checkbox" value="Increased Taunt" id="increased-taunt">
+                                    <label class="form-check-label" for="increased-taunt">Increased Taunt</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input advance-check" type="checkbox" value="Decreased Taunt" id="decreased-taunt">
+                                    <label class="form-check-label" for="decreased-taunt">Decreased Taunt</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Effect Scope -->
+                    <div class="col-md-6 mb-4">
+                        <h6 class="border-bottom pb-2">Effect Scope</h6>
+                        <div class="row">
+                            <div class="col-6">
+                                <h6>Skill Targets</h6>
+                                <div class="form-check">
+                                    <input class="form-check-input advance-check" type="checkbox" value="Single Enemy" id="single-enemy">
+                                    <label class="form-check-label" for="single-enemy">Single Enemy</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input advance-check" type="checkbox" value="Multiple Enemies" id="multiple-enemies">
+                                    <label class="form-check-label" for="multiple-enemies">Multiple Enemies</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input advance-check" type="checkbox" value="All Enemies" id="all-enemies">
+                                    <label class="form-check-label" for="all-enemies">All Enemies</label>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <h6>Abilities Affect</h6>
+                                <div class="form-check">
+                                    <input class="form-check-input advance-check" type="checkbox" value="Self" id="self">
+                                    <label class="form-check-label" for="self">Self</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input advance-check" type="checkbox" value="All Allies" id="all-allies">
+                                    <label class="form-check-label" for="all-allies">All Allies</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input advance-check" type="checkbox" value="Allies of same Attribute" id="same-attribute-allies">
+                                    <label class="form-check-label" for="same-attribute-allies">Allies of same Attribute</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Synergy -->
+                    <div class="col-12 mb-4">
+                        <h6 class="border-bottom pb-2">Synergy</h6>
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="form-check">
+                                    <input class="form-check-input advance-check" type="checkbox" value="formed in the party" id="specific-character-synergy">
+                                    <label class="form-check-label" for="specific-character-synergy">Specific Character Synergy</label>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="form-check">
+                                    <input class="form-check-input advance-check" type="checkbox" value="number of attributes" id="attribute-count-synergy">
+                                    <label class="form-check-label" for="attribute-count-synergy">Team Composition based on Attribute Count</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button id="apply-advance-filter" type="button" class="btn btn-primary" data-bs-dismiss="modal">Apply</button>
+            </div>
+        </div>
+    </div>
+</div>
+

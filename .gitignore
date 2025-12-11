@@ -74,6 +74,8 @@ scripts/import-data-to-mongodb.js
 !README.md
 !DEPLOYMENT.md
 !DEPLOYMENT_CHECKLIST.md
+!PHAN_TICH_DU_AN_CHI_TIET.md
+!WORKFLOW_VA_CAU_HOI_CHAM_DIEM.md
 
 # HTML cache files từ scrapers
 equipment_list.html

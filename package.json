@@ -14,7 +14,8 @@
     "migrate": "node scripts/migrate-to-mongodb.js",
     "import-data": "node scripts/import-data-to-mongodb.js",
     "upload:cloudinary": "node scripts/upload-to-cloudinary.js",
-    "upload:equipment:cloudinary": "node scripts/upload-equipment-to-cloudinary.js"
+    "upload:equipment:cloudinary": "node scripts/upload-equipment-to-cloudinary.js",
+    "fix:assets-prefix": "node scripts/fix-assets-prefix-in-mongodb.js"
   },
   "keywords": [
     "game",

@@ -1458,10 +1458,14 @@
             if (individualBuffsData.length === 0) {
                 individualContainer.innerHTML = '<p class="text-muted">Không có hiệu ứng này trong party</p>';
             } else {
-                individualContainer.innerHTML = individualBuffsData.map(buff => `
+                individualContainer.innerHTML = individualBuffsData.map(buff => {
+                    const imageUrl = (buff.unitImage && (buff.unitImage.startsWith('http://') || buff.unitImage.startsWith('https://'))) 
+                        ? buff.unitImage 
+                        : `/${buff.isSsr ? 'assets/ssr' : 'assets/sr'}/${buff.unitImage}`;
+                    return `
                     <div class="buff-item">
                         <div class="d-flex align-items-start">
-                            <img src="/${buff.isSsr ? 'assets/ssr' : 'assets/sr'}/${buff.unitImage}" 
+                            <img src="${imageUrl}" 
                                  style="width: 60px; height: 60px; object-fit: cover; border-radius: 5px; margin-right: 10px; flex-shrink: 0;"
                                  onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'60\' height=\'60\'%3E%3Crect width=\'60\' height=\'60\' fill=\'%23ccc\'/%3E%3C/svg%3E'">
                             <div class="flex-grow-1">
@@ -1470,16 +1474,21 @@
                             </div>
                         </div>
                     </div>
-                `).join('');
+                `;
+                }).join('');
             }
             
             if (partyBuffsData.length === 0) {
                 partyContainer.innerHTML = '<p class="text-muted">Không có hiệu ứng này trong party</p>';
             } else {
-                partyContainer.innerHTML = partyBuffsData.map(buff => `
+                partyContainer.innerHTML = partyBuffsData.map(buff => {
+                    const imageUrl = (buff.unitImage && (buff.unitImage.startsWith('http://') || buff.unitImage.startsWith('https://'))) 
+                        ? buff.unitImage 
+                        : `/${buff.isSsr ? 'assets/ssr' : 'assets/sr'}/${buff.unitImage}`;
+                    return `
                     <div class="buff-item">
                         <div class="d-flex align-items-start">
-                            <img src="/${buff.isSsr ? 'assets/ssr' : 'assets/sr'}/${buff.unitImage}" 
+                            <img src="${imageUrl}" 
                                  style="width: 60px; height: 60px; object-fit: cover; border-radius: 5px; margin-right: 10px; flex-shrink: 0;"
                                  onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'60\' height=\'60\'%3E%3Crect width=\'60\' height=\'60\' fill=\'%23ccc\'/%3E%3C/svg%3E'">
                             <div class="flex-grow-1">
@@ -1488,7 +1497,8 @@
                             </div>
                         </div>
                     </div>
-                `).join('');
+                `;
+                }).join('');
             }
             
             const modal = new bootstrap.Modal(document.getElementById('buffsModal'));
@@ -1503,10 +1513,14 @@
             if (individualDebuffsData.length === 0) {
                 individualContainer.innerHTML = '<p class="text-muted">Không có hiệu ứng này trong party</p>';
             } else {
-                individualContainer.innerHTML = individualDebuffsData.map(debuff => `
+                individualContainer.innerHTML = individualDebuffsData.map(debuff => {
+                    const imageUrl = (debuff.unitImage && (debuff.unitImage.startsWith('http://') || debuff.unitImage.startsWith('https://'))) 
+                        ? debuff.unitImage 
+                        : `/${debuff.isSsr ? 'assets/ssr' : 'assets/sr'}/${debuff.unitImage}`;
+                    return `
                     <div class="buff-item" style="border-left-color: #dc3545;">
                         <div class="d-flex align-items-start">
-                            <img src="/${debuff.isSsr ? 'assets/ssr' : 'assets/sr'}/${debuff.unitImage}" 
+                            <img src="${imageUrl}" 
                                  style="width: 60px; height: 60px; object-fit: cover; border-radius: 5px; margin-right: 10px; flex-shrink: 0;"
                                  onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'60\' height=\'60\'%3E%3Crect width=\'60\' height=\'60\' fill=\'%23ccc\'/%3E%3C/svg%3E'">
                             <div class="flex-grow-1">
@@ -1515,16 +1529,21 @@
                             </div>
                         </div>
                     </div>
-                `).join('');
+                `;
+                }).join('');
             }
             
             if (partyDebuffsData.length === 0) {
                 partyContainer.innerHTML = '<p class="text-muted">Không có hiệu ứng này trong party</p>';
             } else {
-                partyContainer.innerHTML = partyDebuffsData.map(debuff => `
+                partyContainer.innerHTML = partyDebuffsData.map(debuff => {
+                    const imageUrl = (debuff.unitImage && (debuff.unitImage.startsWith('http://') || debuff.unitImage.startsWith('https://'))) 
+                        ? debuff.unitImage 
+                        : `/${debuff.isSsr ? 'assets/ssr' : 'assets/sr'}/${debuff.unitImage}`;
+                    return `
                     <div class="buff-item" style="border-left-color: #dc3545;">
                         <div class="d-flex align-items-start">
-                            <img src="/${debuff.isSsr ? 'assets/ssr' : 'assets/sr'}/${debuff.unitImage}" 
+                            <img src="${imageUrl}" 
                                  style="width: 60px; height: 60px; object-fit: cover; border-radius: 5px; margin-right: 10px; flex-shrink: 0;"
                                  onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'60\' height=\'60\'%3E%3Crect width=\'60\' height=\'60\' fill=\'%23ccc\'/%3E%3C/svg%3E'">
                             <div class="flex-grow-1">
@@ -1533,7 +1552,8 @@
                             </div>
                         </div>
                     </div>
-                `).join('');
+                `;
+                }).join('');
             }
             
             const modal = new bootstrap.Modal(document.getElementById('debuffsModal'));

@@ -179,7 +179,10 @@ document.addEventListener('DOMContentLoaded', function() {
 		const fallbackElement = document.getElementById('detail-fallback-image');
 		const fallbackText = document.getElementById('detail-fallback-text');
 
-		const imageUrl = contextPath + '/assets/' + (unit.isSsr ? 'ssr' : 'sr') + '/' + unit.imgLink;
+		// Nếu imgLink đã là URL Cloudinary, dùng trực tiếp; nếu không thì thêm prefix /assets/
+		const imageUrl = (unit.imgLink && (unit.imgLink.startsWith('http://') || unit.imgLink.startsWith('https://'))) 
+			? unit.imgLink 
+			: contextPath + '/assets/' + (unit.isSsr ? 'ssr' : 'sr') + '/' + unit.imgLink;
 		imgElement.src = imageUrl;
 		imgElement.style.display = 'block';
 		fallbackElement.style.display = 'none';
@@ -259,7 +262,10 @@ document.addEventListener('DOMContentLoaded', function() {
 		const fallbackElement = document.getElementById('compare-fallback' + num);
 		const fallbackText = document.getElementById('compare-fallback-text' + num);
 
-		const imageUrl = contextPath + '/assets/' + (unit.isSsr ? 'ssr' : 'sr') + '/' + unit.imgLink;
+		// Nếu imgLink đã là URL Cloudinary, dùng trực tiếp; nếu không thì thêm prefix /assets/
+		const imageUrl = (unit.imgLink && (unit.imgLink.startsWith('http://') || unit.imgLink.startsWith('https://'))) 
+			? unit.imgLink 
+			: contextPath + '/assets/' + (unit.isSsr ? 'ssr' : 'sr') + '/' + unit.imgLink;
 		imgElement.src = imageUrl;
 		imgElement.style.display = 'block';
 		fallbackElement.style.display = 'none';

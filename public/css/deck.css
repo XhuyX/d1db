@@ -10,41 +10,9 @@
             position: absolute;
             inset: 0;
             z-index: 0;
-            background-image: 
-                linear-gradient(to right, #e7e5e4 1px, transparent 1px),
-                linear-gradient(to bottom, #e7e5e4 1px, transparent 1px);
+            background-color: rgba(255, 255, 255, 0.95);
             background-size: 20px 20px;
             background-position: 0 0, 0 0;
-            mask-image: 
-                repeating-linear-gradient(
-                    to right,
-                    black 0px,
-                    black 3px,
-                    transparent 3px,
-                    transparent 8px
-                ),
-                repeating-linear-gradient(
-                    to bottom,
-                    black 0px,
-                    black 3px,
-                    transparent 3px,
-                    transparent 8px
-                );
-            -webkit-mask-image: 
-                repeating-linear-gradient(
-                    to right,
-                    black 0px,
-                    black 3px,
-                    transparent 3px,
-                    transparent 8px
-                ),
-                repeating-linear-gradient(
-                    to bottom,
-                    black 0px,
-                    black 3px,
-                    transparent 3px,
-                    transparent 8px
-                );
             mask-composite: intersect;
             -webkit-mask-composite: source-in;
             pointer-events: none;
@@ -72,11 +40,7 @@
             position: absolute;
             inset: 0;
             z-index: 0;
-            background: radial-gradient(
-                circle at top center,
-                rgba(70, 130, 180, 0.5),
-                transparent 70%
-            );
+            background-color: rgba(70, 130, 180, 0.1);
             filter: blur(80px);
             background-repeat: no-repeat;
             pointer-events: none;
@@ -138,7 +102,7 @@
         .main-unit-stats {
             font-size: 0.6rem;
             padding: 3px 6px;
-            background: linear-gradient(135deg, rgba(13, 110, 253, 0.9) 0%, rgba(13, 110, 253, 0.7) 100%);
+            background: rgba(13, 110, 253, 0.9);
             color: white;
             width: 100%;
             border-radius: 0 0 5px 5px;
@@ -300,7 +264,7 @@
         .equipment-stats {
             font-size: 0.5rem;
             padding: 2px 4px;
-            background: linear-gradient(135deg, rgba(13, 110, 253, 0.9) 0%, rgba(13, 110, 253, 0.7) 100%);
+            background: rgba(13, 110, 253, 0.9);
             color: white;
             width: 100%;
             border-radius: 0 0 5px 5px;
@@ -403,11 +367,7 @@
             inset: 0;
             z-index: 0;
             pointer-events: none;
-            background-image: 
-                repeating-linear-gradient(22.5deg, transparent, transparent 2px, rgba(75, 85, 99, 0.06) 2px, rgba(75, 85, 99, 0.06) 3px, transparent 3px, transparent 8px),
-                repeating-linear-gradient(67.5deg, transparent, transparent 2px, rgba(107, 114, 128, 0.05) 2px, rgba(107, 114, 128, 0.05) 3px, transparent 3px, transparent 8px),
-                repeating-linear-gradient(112.5deg, transparent, transparent 2px, rgba(55, 65, 81, 0.04) 2px, rgba(55, 65, 81, 0.04) 3px, transparent 3px, transparent 8px),
-                repeating-linear-gradient(157.5deg, transparent, transparent 2px, rgba(31, 41, 55, 0.03) 2px, rgba(31, 41, 55, 0.03) 3px, transparent 3px, transparent 8px);
+            background-color: rgba(255, 255, 255, 0.95);
         }
         .unit-display-mode {
             display: block;

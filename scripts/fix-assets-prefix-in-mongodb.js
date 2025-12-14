@@ -120,3 +120,7 @@ if (require.main === module) {
 
 module.exports = { fixUnitsImgLink, fixEquipmentsImageLink };
 
+
+
+
+

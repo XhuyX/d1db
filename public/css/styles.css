@@ -10,10 +10,7 @@ body {
 	width: 100%;
 	height: 100%;
 	z-index: -1;
-	background-image: radial-gradient(circle at 30% 70%, rgba(173, 216, 230, 0.35),
-		transparent 60%),
-		radial-gradient(circle at 70% 30%, rgba(255, 182, 193, 0.4),
-		transparent 60%);
+	background-color: #fefcff;
 }
 
 .filter-section {
@@ -148,13 +145,8 @@ body {
 .modal-background-pattern {
 	position: absolute;
 	inset: 0;
-	background-image: linear-gradient(45deg, transparent 49%, #e5e7eb 49%, #e5e7eb 51%,
-		transparent 51%),
-		linear-gradient(-45deg, transparent 49%, #e5e7eb 49%, #e5e7eb 51%,
-		transparent 51%);
+	background-color: #f8f9fa;
 	background-size: 40px 40px;
-	-webkit-mask-image: radial-gradient(ellipse 60% 60% at 50% 50%, #000 30%, transparent 70%);
-	mask-image: radial-gradient(ellipse 60% 60% at 50% 50%, #000 30%, transparent 70%);
 	z-index: -1;
 }
 
@@ -229,7 +221,7 @@ body {
 }
 
 .skill-content {
-	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+	background: #667eea;
 	color: white;
 	border-left: 3px solid #4a3c8c;
 	box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
@@ -252,7 +244,7 @@ body {
 .fallback-image {
 	width: 150px;
 	height: 150px;
-	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+	background: #667eea;
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -282,9 +274,7 @@ body {
     inset: 0;
     z-index: -1;
     background: #ffffff;
-    background-image: 
-        radial-gradient(circle at top left, rgba(70, 130, 180, 0.5), transparent 70%),
-        radial-gradient(circle at bottom right, rgba(255, 182, 193, 0.3), transparent 70%);
+    background-color: #ffffff;
     filter: blur(80px);
     opacity: 0.7;
 }
@@ -292,7 +282,7 @@ body {
 .modal-bg-glow {
     position: absolute;
     inset: 0;
-    background: linear-gradient(135deg, rgba(70, 130, 180, 0.2) 0%, rgba(255, 182, 193, 0.1) 100%);
+    background-color: rgba(70, 130, 180, 0.1);
 }
 
 /* Modal Content Styles */
@@ -398,7 +388,7 @@ body {
 
 /* Button Styles */
 .btn-primary {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: #667eea;
     border: none;
     border-radius: 8px;
     padding: 0.5rem 1.5rem;
@@ -454,7 +444,7 @@ body {
 }
 
 .custom-advance-filter .modal-header {
-  background: linear-gradient(135deg, #4682B4 0%, #5a9bd5 100%);
+  background: #4682B4;
   color: white;
   border-bottom: none;
   padding: 1.2rem 1.5rem;
@@ -556,12 +546,12 @@ body {
 }
 
 .custom-advance-filter .btn-primary {
-  background: linear-gradient(135deg, #4682B4 0%, #5a9bd5 100%);
+  background: #4682B4;
   border: none;
 }
 
 .custom-advance-filter .btn-primary:hover {
-  background: linear-gradient(135deg, #3a6d9c 0%, #4a8ac7 100%);
+  background: #3a6d9c;
   transform: translateY(-2px);
   box-shadow: 0 4px 8px rgba(70, 130, 180, 0.3);
 }

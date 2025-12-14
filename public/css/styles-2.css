@@ -22,13 +22,6 @@ body {
     z-index: -1; /* Đặt lớp glow nằm dưới tất cả nội dung */
 
     background-color: #ffffff;
-    background-image: radial-gradient(
-        circle at top left,
-        rgba(70, 130, 180, 0.4), /* SteelBlue, giảm độ đậm một chút */
-        transparent 65%         /* Tăng phạm vi của màu trong suốt */
-    );
-    filter: blur(100px); /* Tăng độ mờ để mịn hơn */
-    background-repeat: no-repeat;
 }
 
 /* Xóa thẻ div trống nếu bạn muốn, vì ::before đã thay thế nó */

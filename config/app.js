@@ -1,17 +1,17 @@
 const express = require('express');
 const session = require('express-session');
+const MongoStore = require('connect-mongo').default;
 const bodyParser = require('body-parser');
 const path = require('path');
 const CONSTANTS = require('./constants');
+require('dotenv').config();
 
 /**
  * App Configuration - Tách cấu hình ứng dụng khỏi server.js
- * Single Responsibility: Cấu hình Express app và middleware
  */
 class AppConfig {
   /**
    * Create and configure Express app
-   * @returns {express.Application} Configured Express app
    */
   static createApp() {
     const app = express();
@@ -20,15 +20,20 @@ class AppConfig {
     app.set('view engine', 'ejs');
     app.set('views', path.join(__dirname, '../views'));
 
-    // Body parser middleware
+    // Body parser
     app.use(bodyParser.urlencoded({ extended: true }));
     app.use(bodyParser.json());
 
-    // Session configuration
+    // Session configuration - Vá lỗi Memory Leak
     app.use(session({
-      secret: CONSTANTS.SESSION.SECRET,
+      secret: CONSTANTS.SESSION.SECRET || 'your-secret-key',
       resave: false,
       saveUninitialized: false,
+      store: MongoStore.create({
+        mongoUrl: process.env.MONGODB_URI,
+        collectionName: 'sessions',
+        ttl: CONSTANTS.SESSION.MAX_AGE / 1000
+      }),
       cookie: { 
         maxAge: CONSTANTS.SESSION.MAX_AGE
       }
@@ -41,26 +46,21 @@ class AppConfig {
     app.use('/js', express.static(path.join(__dirname, '../public/js')));
     app.use('/cache', express.static(path.join(__dirname, '../data/cache')));
 
-    // Make user available in all views
+    // Locals
     app.use((req, res, next) => {
       res.locals.currentUser = req.session.loggedUser || null;
       res.locals.contextPath = '';
       
-      // Helper function for image URLs (supports Cloudinary and local)
       res.locals.getUnitImageUrl = function(unit) {
         if (!unit || !unit.imgLink) return '';
-        if (unit.imgLink.startsWith('http://') || unit.imgLink.startsWith('https://')) {
-          return unit.imgLink;
-        }
+        if (unit.imgLink.startsWith('http')) return unit.imgLink;
         const rarity = unit.isSsr ? 'ssr' : 'sr';
         return `/assets/${rarity}/${unit.imgLink}`;
       };
       
       res.locals.getEquipmentImageUrl = function(equipment) {
         if (!equipment || !equipment.imageLink) return '';
-        if (equipment.imageLink.startsWith('http://') || equipment.imageLink.startsWith('https://')) {
-          return equipment.imageLink;
-        }
+        if (equipment.imageLink.startsWith('http')) return equipment.imageLink;
         return `/assets/equipment/ssr/${equipment.imageLink}`;
       };
       
@@ -72,10 +72,8 @@ class AppConfig {
 
   /**
    * Setup routes
-   * @param {express.Application} app - Express app instance
    */
   static setupRoutes(app) {
-    // Import routes
     const loginRoutes = require('../routes/login');
     const unitRoutes = require('../routes/units');
     const equipmentRoutes = require('../routes/equipment');
@@ -83,9 +81,11 @@ class AppConfig {
     const unownedUnitsRoutes = require('../routes/unownedUnits');
     const adminRoutes = require('../routes/admin');
     const deckRoutes = require('../routes/deck');
-
-    // Register routes
     const registerRoutes = require('../routes/register');
+
+    // Health check cho Cron-job (Ping)
+    app.get('/ping', (req, res) => res.status(200).send('pong'));
+
     app.use('/login', loginRoutes);
     app.use('/register', registerRoutes);
     app.use('/logout', (req, res) => {
@@ -99,7 +99,6 @@ class AppConfig {
     app.use('/admin', adminRoutes);
     app.use('/deck', deckRoutes);
 
-    // Home redirect
     app.get('/', (req, res) => {
       res.redirect(CONSTANTS.SERVER.DEFAULT_REDIRECT);
     });
@@ -107,16 +106,3 @@ class AppConfig {
 }
 
 module.exports = AppConfig;
-
-
-
-
-
-
-
-
-
-
-
-
-

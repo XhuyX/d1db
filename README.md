@@ -62,10 +62,6 @@ npm start
 - `config/` - Configuration files
 - `utils/` - Utility functions
 
-## Deployment
-
-Xem `DEPLOYMENT.md` và `DEPLOYMENT_CHECKLIST.md` để biết chi tiết về deployment.
-
 ## Lưu ý
 
 - Ảnh được lưu trên Cloudinary (không cần thư mục `public/assets/ssr/`, `sr/`, `equipment/`)

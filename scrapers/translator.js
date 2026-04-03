@@ -67,21 +67,20 @@ function initTranslator() {
  * @param {string} destLang - Target language code (default: 'en-US' for English)
  * @returns {Promise<string>} Translated text
  */
-async function translateText(text, srcLang = 'ja', destLang = 'en-US') {
+/**
+ * Translate text using DeepL API with Auto-Retry and Rate-Limit Protection
+ */
+async function translateText(text, srcLang = 'ja', destLang = 'en-US', retryCount = 0) {
   if (!text || text.trim() === '') {
     return text;
   }
 
-  try {
-    // Initialize translator if not already done
-    const deeplTranslator = initTranslator();
+  const MAX_RETRIES = 3; // Thử lại tối đa 3 lần nếu bị chặn
 
-    // Map language codes to DeepL format
-    // DeepL uses 'ja' for Japanese
-    // For English, DeepL requires 'en-US' or 'en-GB' (not 'en')
+  try {
+    const deeplTranslator = initTranslator();
     const sourceLang = srcLang === 'ja' ? 'ja' : srcLang;
     
-    // Convert 'en' to 'en-US' (DeepL deprecated 'en', requires 'en-US' or 'en-GB')
     let targetLang = destLang;
     if (destLang === 'en' || destLang === 'en-US') {
       targetLang = 'en-US';
@@ -89,33 +88,39 @@ async function translateText(text, srcLang = 'ja', destLang = 'en-US') {
       targetLang = 'en-GB';
     }
 
-    // Translate using DeepL API
-    // translateText(text, sourceLang, targetLang)
-    // If sourceLang is null, DeepL will auto-detect the language
     const result = await deeplTranslator.translateText(
       text,
       sourceLang,
       targetLang
     );
 
-    // Add small delay to avoid rate limiting (DeepL free tier has limits)
-    await new Promise(resolve => setTimeout(resolve, 100));
+    // Tăng delay lên 1200ms (1.2 giây) để an toàn tuyệt đối với DeepL Free
+    await new Promise(resolve => setTimeout(resolve, 1200));
 
     return result.text || text;
+
   } catch (error) {
-    console.error(`  [Lỗi dịch]: ${error.message}. Giữ văn bản gốc.`);
-    
-    // Enhanced error messages for authentication issues
-    if (error.message && (error.message.includes('auth') || error.message.includes('Forbidden') || error.message.includes('Authorization'))) {
-      console.error('\n LỖI XÁC THỰC API KEY');
-      
-      // Check if it's a free account and provide specific guidance
-      const apiKey = process.env.DEEPL_API_KEY?.trim();
-      if (apiKey && apiKey.endsWith(':fx')) {
-        console.error('\n   Bạn đang dùng Free Account:');
+    // Xử lý lỗi Rate Limit (429) hoặc Quota
+    if (error.message.includes('429') || error.message.includes('Too many requests')) {
+      if (retryCount < MAX_RETRIES) {
+        console.warn(`  [CẢNH BÁO] DeepL chặn do spam. Đang ngủ 5 giây rồi thử lại (Lần ${retryCount + 1}/${MAX_RETRIES})...`);
+        await new Promise(resolve => setTimeout(resolve, 5000)); // Ngủ 5 giây
+        return translateText(text, srcLang, destLang, retryCount + 1); // Gọi đệ quy thử lại
+      } else {
+        console.error(`  [LỖI NẶNG] Đã thử lại ${MAX_RETRIES} lần nhưng vẫn bị chặn.`);
+        // Ném lỗi ra ngoài luôn để script dừng lại, KHÔNG lưu tiếng Nhật vào file
+        throw error; 
       }
     }
+
+    console.error(`  [Lỗi dịch]: ${error.message}.`);
     
+    if (error.message && (error.message.includes('auth') || error.message.includes('Forbidden') || error.message.includes('Authorization'))) {
+      console.error('\n LỖI XÁC THỰC API KEY (Kiểm tra lại .env)');
+      throw error; // Dừng script ngay lập tức nếu sai API Key
+    }
+    
+    // Nếu là các lỗi vặt khác (mất mạng chớp nhoáng), trả về text gốc
     return text;
   }
 }

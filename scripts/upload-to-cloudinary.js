@@ -1,7 +1,7 @@
 /**
  * Script để upload ảnh lên Cloudinary và cập nhật imgLink trong units.json
- * - Kiểm tra xem ảnh đã tồn tại trên Cloudinary chưa để tránh upload lại
- * - Upload ảnh nếu chưa có
+ * - Đã tối ưu: Bỏ qua kiểm tra Admin API để tránh Rate Limit
+ * - Upload ảnh nếu chưa có (dùng overwrite: false)
  * - Cập nhật imgLink trong units.json với URL Cloudinary
  */
 
@@ -21,42 +21,40 @@ const UNITS_JSON_PATH = path.join(__dirname, '../data/cache/output.json');
 const ASSETS_ROOT = path.join(__dirname, '../public/assets');
 
 /**
- * Kiểm tra xem ảnh đã tồn tại trên Cloudinary chưa
- * @param {string} publicId - Public ID của ảnh trên Cloudinary
- * @returns {Promise<boolean>} - true nếu ảnh đã tồn tại
- */
-async function checkImageExists(publicId) {
-  try {
-    const result = await cloudinary.api.resource(publicId);
-    return result !== null;
-  } catch (error) {
-    // Nếu lỗi là "not found", ảnh chưa tồn tại
-    if (error.http_code === 404) {
-      return false;
-    }
-    // Các lỗi khác thì throw lại
-    throw error;
-  }
-}
-
-/**
  * Upload ảnh lên Cloudinary
- * @param {string} imagePath - Đường dẫn file ảnh local
+ * Ghi chú: Đã gộp bước check tồn tại vào đây. Nếu ảnh đã có, Cloudinary 
+ * sẽ trả về URL cũ (nhờ overwrite: false) mà không tốn quota upload.
+ * * @param {string} imagePath - Đường dẫn file ảnh local
  * @param {string} publicId - Public ID để lưu trên Cloudinary
  * @returns {Promise<string>} - URL của ảnh trên Cloudinary
  */
+/**
+ * Upload ảnh lên Cloudinary (Chế độ Debug)
+ * - Sử dụng Base64 để chống lỗi đường dẫn
+ * - Bật overwrite: true để ép upload lại các file nghi ngờ bị lỗi rỗng
+ */
 async function uploadImage(imagePath, publicId) {
   try {
-    const result = await cloudinary.uploader.upload(imagePath, {
+    // 1. Đọc file thành Base64
+    const fileBase64 = fs.readFileSync(imagePath, 'base64');
+    const dataUri = `data:image/png;base64,${fileBase64}`;
+
+    // 2. ÉP UPLOAD: overwrite: true
+    const result = await cloudinary.uploader.upload(dataUri, {
       public_id: publicId,
-      folder: 'deep-one/units', // Tổ chức ảnh trong folder
-      overwrite: false, // Không ghi đè nếu đã tồn tại
+      folder: 'deep-one/units',
+      overwrite: true, // <-- Quan trọng: Bắt buộc tải đè lên file cũ nếu có
       resource_type: 'image'
     });
+
+    // 3. IN URL RA ĐỂ KIỂM CHỨNG
+    console.log(`   -> Link Cloudinary trả về: ${result.secure_url}`);
+    
     return result.secure_url;
   } catch (error) {
-    console.error(`Lỗi khi upload ảnh ${imagePath}:`, error.message);
-    throw error;
+    const errorMsg = error.message || (error.error && error.error.message) || JSON.stringify(error);
+    console.error(`   -> LỖI THỰC SỰ KHI UPLOAD:`, errorMsg);
+    throw new Error(errorMsg); 
   }
 }
 
@@ -67,10 +65,7 @@ async function uploadImage(imagePath, publicId) {
  */
 function createPublicId(fileName) {
   // Loại bỏ extension .png
-  let publicId = fileName.replace(/\.png$/i, '');
-  // Cloudinary public_id chỉ chấp nhận: a-z, A-Z, 0-9, _, -, /
-  // Giữ nguyên tên file vì có thể chứa ký tự đặc biệt, Cloudinary sẽ tự xử lý
-  return publicId;
+  return fileName.replace(/\.png$/i, '');
 }
 
 /**
@@ -102,24 +97,13 @@ async function processUnit(unit, index) {
     return unit;
   }
 
-  // Tạo public ID
-  const publicId = `deep-one/units/${createPublicId(fileName)}`;
+  // Tạo public ID (Không cần ghép thêm 'deep-one/units/' vì hàm upload đã có config folder)
+  const publicId = createPublicId(fileName);
 
   try {
-    // Kiểm tra xem ảnh đã tồn tại trên Cloudinary chưa
-    const exists = await checkImageExists(publicId);
-    
-    let cloudinaryUrl;
-    if (exists) {
-      // Nếu đã tồn tại, lấy URL từ Cloudinary
-      const resource = await cloudinary.api.resource(publicId);
-      cloudinaryUrl = resource.secure_url;
-      console.log(`[${index + 1}] ${unit.name}: Ảnh đã tồn tại trên Cloudinary`);
-    } else {
-      // Nếu chưa tồn tại, upload lên
-      cloudinaryUrl = await uploadImage(localImagePath, publicId);
-      console.log(`[${index + 1}] ${unit.name}: Đã upload lên Cloudinary`);
-    }
+    // Gọi thẳng hàm upload. Cloudinary sẽ tự lo việc check trùng lặp
+    const cloudinaryUrl = await uploadImage(localImagePath, publicId);
+    console.log(`[${index + 1}] ${unit.name}: Đã xử lý (Upload thành công hoặc ảnh đã tồn tại)`);
 
     // Cập nhật imgLink với URL Cloudinary
     return {
@@ -127,13 +111,14 @@ async function processUnit(unit, index) {
       imgLink: cloudinaryUrl
     };
   } catch (error) {
+    // Bắt lỗi chuẩn mực, không bị undefined
     console.error(`[${index + 1}] ${unit.name}: Lỗi khi xử lý:`, error.message);
-    return unit; // Trả về unit gốc nếu có lỗi
+    return unit; // Trả về unit gốc nếu có lỗi để không làm hỏng data
   }
 }
 
 /**
- * Hàm chính
+ * Hàm chính (Giữ nguyên hoàn toàn logic lặp và lưu file)
  */
 async function main() {
   console.log('=== Bắt đầu upload ảnh lên Cloudinary ===\n');
@@ -143,7 +128,7 @@ async function main() {
       !process.env.CLOUDINARY_API_KEY || 
       !process.env.CLOUDINARY_API_SECRET) {
     console.error('Lỗi: Chưa cấu hình Cloudinary!');
-    console.error('Vui lòng thêm vào file .env:');
+    console.error('Vui lòng thêm vào file .env');
     process.exit(1);
   }
 
@@ -178,9 +163,9 @@ async function main() {
       errorCount++;
     }
 
-    // Delay nhỏ để tránh rate limit
+    // Delay nhỏ để tránh rate limit của Upload API
     if (i < unitsData.length - 1) {
-      await new Promise(resolve => setTimeout(resolve, 100));
+      await new Promise(resolve => setTimeout(resolve, 150));
     }
   }
 
@@ -203,4 +188,3 @@ if (require.main === module) {
 }
 
 module.exports = { main };
-

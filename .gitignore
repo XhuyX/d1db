@@ -60,11 +60,11 @@ data/admin.json
 public/cache/*.json
 
 # Scripts chỉ chạy ở local (scrapers, translators)
-scrapers/
-scripts/upload-to-cloudinary.js
-scripts/upload-equipment-to-cloudinary.js
-scripts/migrate-to-mongodb.js
-scripts/import-data-to-mongodb.js
+#scrapers/
+#scripts/upload-to-cloudinary.js
+#scripts/upload-equipment-to-cloudinary.js
+#scripts/migrate-to-mongodb.js
+#scripts/import-data-to-mongodb.js
 
 # Giữ lại README trong scripts nếu cần
 # scripts/README-upload-cloudinary.md

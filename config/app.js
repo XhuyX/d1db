@@ -1,11 +1,18 @@
 const express = require('express');
 const session = require('express-session');
-const MongoStore = require('connect-mongo').default;
+const MongoDBStore = require('connect-mongodb-session')(session);
 const bodyParser = require('body-parser');
 const path = require('path');
 const CONSTANTS = require('./constants');
 require('dotenv').config();
 
+
+// Tạo store TRƯỚC khi dùng trong session
+const store = new MongoDBStore({
+  uri: process.env.MONGODB_URI,
+  collection: 'sessions'
+});
+store.on('error', (err) => console.error('Session store error:', err));
 /**
  * App Configuration - Tách cấu hình ứng dụng khỏi server.js
  */
@@ -29,11 +36,7 @@ class AppConfig {
       secret: CONSTANTS.SESSION.SECRET || 'your-secret-key',
       resave: false,
       saveUninitialized: false,
-      store: MongoStore.create({
-        mongoUrl: process.env.MONGODB_URI,
-        collectionName: 'sessions',
-        ttl: CONSTANTS.SESSION.MAX_AGE / 1000
-      }),
+      store: store,   // <-- dùng store vừa tạo
       cookie: { 
         maxAge: CONSTANTS.SESSION.MAX_AGE
       }

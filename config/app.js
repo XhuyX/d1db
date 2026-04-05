@@ -1,69 +1,52 @@
 const express = require('express');
 const session = require('express-session');
-const MongoDBStore = require('connect-mongodb-session')(session);
 const bodyParser = require('body-parser');
 const path = require('path');
 const CONSTANTS = require('./constants');
-require('dotenv').config();
 
-
-// Tạo store TRƯỚC khi dùng trong session
-const store = new MongoDBStore({
-  uri: process.env.MONGODB_URI,
-  collection: 'sessions'
-});
-store.on('error', (err) => console.error('Session store error:', err));
-/**
- * App Configuration - Tách cấu hình ứng dụng khỏi server.js
- */
 class AppConfig {
-  /**
-   * Create and configure Express app
-   */
   static createApp() {
     const app = express();
 
-    // Configure view engine
     app.set('view engine', 'ejs');
     app.set('views', path.join(__dirname, '../views'));
 
-    // Body parser
     app.use(bodyParser.urlencoded({ extended: true }));
     app.use(bodyParser.json());
 
-    // Session configuration - Vá lỗi Memory Leak
     app.use(session({
-      secret: CONSTANTS.SESSION.SECRET || 'your-secret-key',
+      secret: CONSTANTS.SESSION.SECRET,
       resave: false,
       saveUninitialized: false,
-      store: store,   // <-- dùng store vừa tạo
       cookie: { 
-        maxAge: CONSTANTS.SESSION.MAX_AGE
+        maxAge: 20 * 60 * 1000 // 20 phút
       }
     }));
 
-    // Static files
     app.use(express.static(path.join(__dirname, '../public')));
     app.use('/assets', express.static(path.join(__dirname, '../public/assets')));
     app.use('/css', express.static(path.join(__dirname, '../public/css')));
     app.use('/js', express.static(path.join(__dirname, '../public/js')));
     app.use('/cache', express.static(path.join(__dirname, '../data/cache')));
 
-    // Locals
     app.use((req, res, next) => {
       res.locals.currentUser = req.session.loggedUser || null;
       res.locals.contextPath = '';
       
       res.locals.getUnitImageUrl = function(unit) {
         if (!unit || !unit.imgLink) return '';
-        if (unit.imgLink.startsWith('http')) return unit.imgLink;
+        if (unit.imgLink.startsWith('http://') || unit.imgLink.startsWith('https://')) {
+          return unit.imgLink;
+        }
         const rarity = unit.isSsr ? 'ssr' : 'sr';
         return `/assets/${rarity}/${unit.imgLink}`;
       };
       
       res.locals.getEquipmentImageUrl = function(equipment) {
         if (!equipment || !equipment.imageLink) return '';
-        if (equipment.imageLink.startsWith('http')) return equipment.imageLink;
+        if (equipment.imageLink.startsWith('http://') || equipment.imageLink.startsWith('https://')) {
+          return equipment.imageLink;
+        }
         return `/assets/equipment/ssr/${equipment.imageLink}`;
       };
       
@@ -73,9 +56,6 @@ class AppConfig {
     return app;
   }
 
-  /**
-   * Setup routes
-   */
   static setupRoutes(app) {
     const loginRoutes = require('../routes/login');
     const unitRoutes = require('../routes/units');
@@ -86,7 +66,7 @@ class AppConfig {
     const deckRoutes = require('../routes/deck');
     const registerRoutes = require('../routes/register');
 
-    // Health check cho Cron-job (Ping)
+    // Ping cho cronjob keep-alive
     app.get('/ping', (req, res) => res.status(200).send('pong'));
 
     app.use('/login', loginRoutes);
